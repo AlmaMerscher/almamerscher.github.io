@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import ScrollField from "../components/ScrollField.astro";
+import ConnectionField from "../components/ConnectionField.astro";
 
 // the role line rises word by word; delays are computed, not hand-written
 const roleWords = "Social Psychology Researcher & Speaker".split(" ");
@@ -61,6 +62,7 @@ const roleWords = "Social Psychology Researcher & Speaker".split(" ");
 
 
     <ScrollField />
+    <ConnectionField />
 
     <div class="signposts" data-reveal>
       <a class="signpost" href="/research">
@@ -209,6 +211,10 @@ const roleWords = "Social Psychology Researcher & Speaker".split(" ");
   :global([data-version="d"]) .hero-figure {
     background-image: image-set(url("/images/alma-d-640.webp") 1x, url("/images/alma-d-640.webp") 2x);
   }
+  /* E keeps the composite it always had, flattened onto the petrol teal */
+  :global([data-version="e"]) .hero-figure {
+    background-image: url("/images/alma-portrait-teal-640.webp");
+  }
   @media (max-width: 1000px) {
     :global([data-version="a"]) .hero-figure {
       background-image: url("/images/alma-a-320.webp");
@@ -221,6 +227,9 @@ const roleWords = "Social Psychology Researcher & Speaker".split(" ");
     }
     :global([data-version="d"]) .hero-figure {
       background-image: url("/images/alma-d-320.webp");
+    }
+    :global([data-version="e"]) .hero-figure {
+      background-image: url("/images/alma-portrait-teal-320.webp");
     }
   }
 

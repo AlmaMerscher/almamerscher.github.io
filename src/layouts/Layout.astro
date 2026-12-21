@@ -71,7 +71,7 @@ const personSchema = {
     <script is:inline>
       (() => {
         const v = new URLSearchParams(location.search).get("v");
-        if (["a", "b", "c", "d"].includes(v)) {
+        if (["a", "b", "c", "d", "e"].includes(v)) {
           document.documentElement.setAttribute("data-version", v);
         }
       })();
@@ -186,7 +186,7 @@ const personSchema = {
         const v = new URLSearchParams(location.search).get("v");
         document.documentElement.setAttribute(
           "data-version",
-          ["a", "b", "c", "d"].includes(v) ? v : "a"
+          ["a", "b", "c", "d", "e"].includes(v) ? v : "a"
         );
       }
 

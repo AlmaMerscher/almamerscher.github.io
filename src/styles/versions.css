@@ -84,32 +84,36 @@
 
 /* --------------------------------------------------------------------------
    B — PROXIMITY
-   Warm stone paper. Blocks pushed almost into each other and held apart by a
+   Corridor green-grey. Blocks pushed almost into each other and held apart by a
    hairline: near, not joined. Huge display type, very tight leading.
    -------------------------------------------------------------------------- */
+/* Ground taken from the subject, not from a paper swatch: the pale green-grey of an
+   institutional corridor, the kind of shared space where people are near each other
+   all day and still not connected. The earlier #efe9df was the beige the brief warns
+   against by name. */
 [data-version="b"] {
-  --bg: #efe9df;
-  --surface: #e7e0d4;
-  --surface-hover: #ded5c6;
-  --text: #16150f;
-  --text-muted: #5f5a4e;
-  --border: #c9c0ae;
+  --bg: #e4e9e4;
+  --surface: #dae1da;
+  --surface-hover: #ced7ce;
+  --text: #141a16;
+  --text-muted: #4e5a52;
+  --border: #b9c4ba;
 
-  /* B's hero is paper, not ink: two of the four heroes are light so the set reads apart */
-  --teal: #efe9df;
+  /* two of the four heroes are light, so the set reads apart */
+  --teal: #e4e9e4;
   --teal-deep: #16150f;
-  --on-teal: #16150f;
-  --on-teal-muted: #5f5a4e;
-  --rule-on-teal: rgba(22, 21, 15, 0.22);
+  --on-teal: #141a16;
+  --on-teal-muted: #4e5a52;
+  --rule-on-teal: rgba(20, 26, 22, 0.22);
   --foot-text: #b4ad9d;
 
   --accent: #1f4ed8;
   --accent-deep: #1b40b0;
   --marker: #c9d4f5;
-  --on-marker: #16150f;
+  --on-marker: #141a16;
   --mustard: #1b40b0;
   --on-accent: #efe9df;
-  --link-card-bg: #e7e0d4;
+  --link-card-bg: #dae1da;
   --link-card-accent: #1b40b0;
 
   --cat-1: #1b40b0;
@@ -243,28 +247,29 @@
    one measurement red, tabular numbers everywhere a number appears.
    -------------------------------------------------------------------------- */
 [data-version="d"] {
-  --bg: #fbfbfa;
-  --surface: #ffffff;
-  --surface-hover: #f1f2f0;
-  --text: #15171a;
-  --text-muted: #5a6068;
-  --border: #d8dbd8;
+  --bg: #f1f5f6;
+  --surface: #fafcfc;
+  --surface-hover: #e6edef;
+  --text: #11171a;
+  --text-muted: #4d575d;
+  --border: #c5d2d6;
+  --grid-line: rgba(17, 23, 26, 0.055);
 
-  /* D's hero is instrument white, matching alma-d-*.webp; the footer stays dark */
-  --teal: #fbfbfa;
+  /* D's hero is the same graph paper; the footer stays dark */
+  --teal: #f1f5f6;
   --teal-deep: #15171a;
-  --on-teal: #15171a;
-  --on-teal-muted: #5a6068;
-  --rule-on-teal: rgba(21, 23, 26, 0.2);
+  --on-teal: #11171a;
+  --on-teal-muted: #4d575d;
+  --rule-on-teal: rgba(17, 23, 26, 0.2);
   --foot-text: #a2a8ad;
 
   --accent: #c0392b;
   --accent-deep: #96291e;
   --marker: #ffe08a;
   --mustard: #7a6410;
-  --on-marker: #15171a;
+  --on-marker: #11171a;
   --on-accent: #ffffff;
-  --link-card-bg: #ffffff;
+  --link-card-bg: #fafcfc;
   --link-card-accent: #96291e;
 
   --cat-1: #96291e;
@@ -321,6 +326,62 @@
 [data-version="d"] .connect-card,
 [data-version="d"] .field-frame {
   border-radius: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   Method marks. A palette alone still reads as a template, so each ground
+   carries the trace of the thing it is made of. Kept faint and behind the
+   content: never through the data, never over small text.
+   -------------------------------------------------------------------------- */
+
+/* A — the psychophysiology lab: a dark room where the only light is a trace on
+   a monitor. Scan lines, at the size a screen actually has. */
+[data-version="a"] body {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(232, 237, 245, 0.022) 0 1px,
+    transparent 1px 3px
+  );
+  background-attachment: fixed;
+}
+
+/* C — print: a coarse halftone, the dot grid a newspaper leaves behind. */
+[data-version="c"] body {
+  background-image: radial-gradient(
+    rgba(18, 19, 17, 0.07) 0.6px,
+    transparent 0.7px
+  );
+  background-size: 4px 4px;
+  background-attachment: fixed;
+}
+
+/* D — graph paper, the instrument she actually works on: a real ruled grid,
+   5mm major over 1mm minor, not a decorative texture. */
+[data-version="d"] body {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-attachment: fixed;
+}
+
+/* B carries no surface mark on purpose: its whole idea is bare proximity, and a
+   texture would fill exactly the gaps the version is about. */
+
+/* --------------------------------------------------------------------------
+   E — ORIGINAL
+   The site as it stood before the two skills: petrol teal, burnt orange, the
+   pale teal-tinted ground. It needs no token block at all — global.css still
+   holds exactly those values, so E is simply the absence of an override.
+   What it does need is the other figure: E keeps the click-toggle illustration,
+   the four new versions get the pinned scroll stage.
+   -------------------------------------------------------------------------- */
+[data-version="e"] .stage,
+[data-version="e"] .field-caption {
+  display: none;
+}
+:root:not([data-version="e"]) .field {
+  display: none;
 }
 
 /* --------------------------------------------------------------------------

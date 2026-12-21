@@ -16,7 +16,12 @@ const roleWords = "Social Psychology Researcher & Speaker".split(" ");
         the cutout's anti-aliased edge haloes when the browser composites it over a colour
         it was not cut against. A CSS background rather than <img> so the browser fetches
         only the matching one instead of all four. */}
-    <div class="hero-figure" role="img" aria-label="Alma-Sophia Merscher"></div>
+    {/* Host for the version's own hero drawing (A's lit windows). Empty and hidden in E. */}
+    <div class="hero-fx" aria-hidden="true"></div>
+    <div class="hero-figure" role="img" aria-label="Alma-Sophia Merscher">
+      {/* B draws a scanpath over the face here: same 640×802 frame as the photo */}
+      <svg class="gaze" viewBox="0 0 640 802" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
+    </div>
 
     <div class="hero-inner">
       <h1>
@@ -198,18 +203,23 @@ const roleWords = "Social Psychology Researcher & Speaker".split(" ");
     }
   }
 
-  /* Only the matching rule's URL is ever requested. */
+  .hero-fx,
+  .gaze {
+    display: none;
+  }
+
+  /* Only the matching rule's URL is ever requested. A and D are flattened onto their
+     hero ground; B and C use the transparent cutout, because B's name runs behind it
+     and C's ground changes with the hour, so no flattened colour could be right. */
   :global([data-version="a"]) .hero-figure {
-    background-image: image-set(url("/images/alma-a-640.webp") 1x, url("/images/alma-a-640.webp") 2x);
+    background-image: url("/images/alma-a-640.webp");
   }
-  :global([data-version="b"]) .hero-figure {
-    background-image: image-set(url("/images/alma-b-640.webp") 1x, url("/images/alma-b-640.webp") 2x);
-  }
+  :global([data-version="b"]) .hero-figure,
   :global([data-version="c"]) .hero-figure {
-    background-image: image-set(url("/images/alma-c-640.webp") 1x, url("/images/alma-c-640.webp") 2x);
+    background-image: url("/images/alma-portrait-640.webp");
   }
   :global([data-version="d"]) .hero-figure {
-    background-image: image-set(url("/images/alma-d-640.webp") 1x, url("/images/alma-d-640.webp") 2x);
+    background-image: url("/images/alma-d-640.webp");
   }
   /* E keeps the composite it always had, flattened onto the petrol teal */
   :global([data-version="e"]) .hero-figure {
@@ -219,11 +229,9 @@ const roleWords = "Social Psychology Researcher & Speaker".split(" ");
     :global([data-version="a"]) .hero-figure {
       background-image: url("/images/alma-a-320.webp");
     }
-    :global([data-version="b"]) .hero-figure {
-      background-image: url("/images/alma-b-320.webp");
-    }
+    :global([data-version="b"]) .hero-figure,
     :global([data-version="c"]) .hero-figure {
-      background-image: url("/images/alma-c-320.webp");
+      background-image: url("/images/alma-portrait-320.webp");
     }
     :global([data-version="d"]) .hero-figure {
       background-image: url("/images/alma-d-320.webp");

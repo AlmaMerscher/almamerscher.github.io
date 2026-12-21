@@ -1,14 +1,21 @@
 ---
-import "@fontsource-variable/inter";
-import "@fontsource-variable/fraunces";
+import "@fontsource-variable/inter/opsz.css";
+import "@fontsource-variable/fraunces/full.css";
+import "@fontsource-variable/fraunces/full-italic.css";
 import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource/instrument-serif";
-import "@fontsource/anton";
+import "@fontsource/instrument-serif/400-italic.css";
 import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import "../styles/versions.css";
+import "../styles/v-a.css";
+import "../styles/v-b.css";
+import "../styles/v-c.css";
+import "../styles/v-d.css";
 import "../styles/transitions.css";
 import VersionSwitch from "../components/VersionSwitch.astro";
+import VersionFX from "../components/VersionFX.astro";
 
 interface Props {
   title: string;
@@ -135,7 +142,13 @@ const personSchema = {
           <a href="/contact">Contact</a>
         </nav>
       </div>
+      {/* D's heart-rate strip lives in the header so it sticks with the nav. Hidden elsewhere. */}
+      <div class="ecg" aria-hidden="true"></div>
     </header>
+
+    {/* Fixed overlay for the versions that draw over the whole page (B's scanpath,
+        C's clock). Never takes pointer events. Hidden in E. */}
+    <div class="fx-layer" aria-hidden="true"></div>
 
     <main>
       <slot />
@@ -195,6 +208,8 @@ const personSchema = {
       document.addEventListener("astro:page-load", initReveals);
     </script>
 
+    <VersionFX />
+
     <footer class="site-foot">
       <div class="wrap foot-inner">
         <span>&copy; {new Date().getFullYear()} Alma-Sophia Merscher</span>
@@ -215,6 +230,10 @@ const personSchema = {
     <style>
       .site-nav {
         border-bottom: 1px solid var(--text);
+      }
+      .ecg,
+      .fx-layer {
+        display: none;
       }
       .nav-inner {
         display: flex;

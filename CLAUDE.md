@@ -70,29 +70,42 @@ hyphenates.
 
 ### Five versions
 
-`src/styles/versions.css` holds five presentations of the same content, switched by
-`data-version` on `<html>` and chosen with `?v=a|b|c|d|e`. Each is derived from Alma's
-subject rather than from a style shelf: **A Ties** (ink ground, hairlines running between
-parts), **B Proximity** (corridor green-grey, blocks a hairline apart, never touching),
-**C Signal** (broadcast: Anton caps, mono readouts, one alert red), **D Measure** (graph
-paper, ruled grid, tabular numbers).
+Five presentations of the same content, switched by `data-version` on `<html>` and
+chosen with `?v=a|b|c|d|e`. A–D each live in their own stylesheet
+(`src/styles/v-a.css` … `v-d.css`) and each takes one method from Alma's own research
+and lets it run the layout, type and motion of every section, not just the palette:
 
-**E is the original** — the site as it stood before the redesign: petrol teal, burnt
-orange, the pale teal-tinted ground. It has no token block, because `global.css` still
-holds exactly those values; E is the *absence* of an override. Don't "add" E's tokens to
-`versions.css` — that would duplicate the defaults and they would drift apart.
+- **A Night** — the city after dark. People are lit windows; in the hero the visitor's
+  pointer ties the nearest ones together, and lights go out as you scroll. Fraunces italic.
+- **B Fixation** — her eye-tracking lab. Isoluminant mid-grey, a fixation cross, the name
+  "centralises" (her finding on reduced gaze dispersion), a face-viewing scanpath over
+  the portrait, the visitor's own scanpath, and dwell timers on what they read. Archivo
+  with its width axis.
+- **C Day** — ecological momentary assessment. The page is one day: the ground follows
+  the light from morning to night as you scroll, a clock follows, and every block shows
+  the time it is "sampled". Instrument Serif.
+- **D Freeze** — psychophysiology. A journal figure: white, black axes, booktabs tables,
+  numbered event markers, and a live heart-rate strip under the nav that speeds up with
+  scrolling and decelerates when the visitor stops (defensive freezing). Inter.
 
-**E also keeps the other figure.** The home page renders both `ConnectionField` (the
-click toggle, E only) and `ScrollField` (the pinned scroll stage, A–D only); CSS decides
-which one the version shows. Version state is client-side, so neither can be chosen at
-build time.
+The live parts are in `src/components/VersionFX.astro`, one start function per version,
+each returning its own teardown. It reruns on version switch (a MutationObserver on
+`data-version`) and on `astro:page-load`, and stops on `astro:before-swap`.
+**C writes colour tokens as inline style on `<html>`; its teardown must remove them**,
+or switching to E leaves E with C's colours.
 
-**Grounds come from the subject, not from a palette shelf.** B was `#efe9df` and D was
-`#fbfbfa` — the beige and off-white the anti-default rules name outright. They are now
-a corridor green-grey and graph paper. Each version also carries a trace of what makes
-it: scan lines on A's lab monitor, a halftone dot grid on C's print, the ruled grid on D.
-B carries none on purpose, because its subject is bare proximity and a texture would fill
-the very gaps it is about.
+**Every A–D rule is written under `:root[data-version="x"]:not(#_)`.** The `:not(#_)`
+adds ID weight so version rules beat the pages' scoped styles without `!important`,
+and nothing written for A–D can reach E. The files use CSS nesting; `astro.config.mjs`
+sets a `cssTarget` so the build flattens it for older iPhones.
+
+**E is the original and must stay byte-for-byte the same.** It has no stylesheet:
+`global.css` and the pages' own scoped styles ARE E. Markup added for A–D (`.hero-fx`,
+`.gaze`, `.ecg`, `.fx-layer`) is hidden by default. Before shipping a change, compare
+E's computed layout against the previous build — on 2026-12-21 all five pages matched
+exactly (positions, colours, fonts, borders). E also keeps `ConnectionField` (the click
+toggle); A–D get `ScrollField` (the pinned scroll stage), which draws people as circles
+or, in A, as windows.
 
 Rules that hold the set together:
 
@@ -100,16 +113,17 @@ Rules that hold the set together:
   to the visitor's device, which is also what keeps the no-cookie position intact.
 - **The version is set in an inline `<head>` script before first paint.** Without it the
   page shows A for a frame and repaints on every navigation.
-- **Each version has its own portrait composite** (`alma-a-640.webp` … `alma-d-640.webp`,
-  and `alma-portrait-teal-640.webp` for E), flattened onto that version's hero ground,
-  loaded as a CSS background so the browser fetches only the matching one. Change a hero
-  ground and you must regenerate its file, or the photo carries a rectangle of the old
-  colour. Regenerate from `alma-portrait-640.webp`, the transparent original.
-- **Two heroes are dark (A, C) and three are light (B, D, E)** on purpose, so the set
-  reads apart rather than as five palettes of one layout.
-- Tokens that only exist because a light hero broke a dark assumption: `--foot-text`
-  (the footer stays dark when the hero is light) and `--on-marker` (body colour is light
-  on a dark version and would vanish on the yellow marker).
+- **Portraits:** A and D use a composite flattened onto their hero ground
+  (`alma-a-*.webp`, `alma-d-*.webp`), E uses `alma-portrait-teal-*.webp`. B and C use the
+  transparent `alma-portrait-*.webp` because C's ground changes with the hour and B's
+  scanpath blends over it. Change A's or D's hero ground and you must regenerate its file.
+- **A's city is kept out from behind the portrait** (VersionFX measures the figure), because
+  the composite would show as a rectangle in front of any building.
+- **`.intro a` colours every link in the welcome text, including the signposts and LinkedIn
+  pills.** Dark pills need an `.intro a.connect-card` rule or their text takes the link
+  colour; B and D have one.
+- `--foot-text` and `--on-marker` exist because a light hero or a dark page broke an
+  assumption the original tokens made.
 
 Fonts are self-hosted through `@fontsource` packages, so nothing is fetched from a CDN.
 

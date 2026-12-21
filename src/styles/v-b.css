@@ -1,0 +1,820 @@
+/* ===========================================================================
+   B — FIXATION
+   The eye-tracking lab of her PhD. Eye-tracking screens are a flat mid-grey so
+   the pupil does not react to brightness, and every trial opens on a fixation
+   cross: both are the ground and the opening of this version. Things arrive
+   dispersed and settle in the centre (her finding: gaze centralises under
+   threat), and the visitor's own pointer leaves a scanpath of fixations.
+   One acid colour, used only for what is being looked at.
+   =========================================================================== */
+:root[data-version="b"]:not(#_) {
+  --bg: #9d9d9d;
+  --surface: #a8a8a8;
+  --surface-hover: #b4b4b4;
+  --text: #0b0b0b;
+  --text-muted: #232323;
+  --border: rgba(11, 11, 11, 0.38);
+
+  --teal: #9d9d9d;
+  --teal-deep: #0b0b0b;
+  --on-teal: #0b0b0b;
+  --on-teal-muted: #232323;
+  --rule-on-teal: rgba(11, 11, 11, 0.38);
+  --foot-text: #a9a9a9;
+
+  --accent: #0b0b0b;
+  --accent-deep: #0b0b0b;
+  --marker: #e6ff2e;
+  --on-marker: #0b0b0b;
+  --mustard: #e6ff2e;
+  --on-accent: #e6ff2e;
+  --link-card-bg: #0b0b0b;
+  --link-card-accent: #e6ff2e;
+
+  --cat-1: #0b0b0b;
+  --cat-2: #0b0b0b;
+  --cat-3: #0b0b0b;
+  --cat-4: #0b0b0b;
+
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --font-serif: "Archivo Variable", system-ui, sans-serif;
+  --font-display: "Archivo Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  /* the fixation cross, drawn once and reused */
+  --cross: linear-gradient(#0b0b0b, #0b0b0b) center / 100% 2px no-repeat,
+    linear-gradient(#0b0b0b, #0b0b0b) center / 2px 100% no-repeat;
+  /* a calibration target: ring and centre dot */
+  --target: radial-gradient(circle, #0b0b0b 0 2.5px, transparent 3px),
+    radial-gradient(circle, transparent 0 8px, #0b0b0b 8.5px 10px, transparent 10.5px);
+
+  & body {
+    background: var(--bg);
+    font-stretch: 100%;
+  }
+  /* dispersed blocks sit off-centre until they settle; clip, not hidden, so the
+     sticky scroll stage keeps working */
+  & main {
+    overflow-x: clip;
+  }
+  & ::selection {
+    background: var(--marker);
+    color: #0b0b0b;
+  }
+  & h1,
+  & h2,
+  & h3 {
+    font-family: var(--font-display);
+  }
+
+  /* ---- nav ------------------------------------------------------------ */
+  & .site-nav {
+    border-bottom: 2px solid #0b0b0b;
+  }
+  & .brand {
+    font-stretch: 70%;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    font-size: 1rem;
+  }
+  & .links a {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.35rem;
+  }
+  & .links a:hover {
+    color: #0b0b0b;
+    background: var(--marker);
+  }
+
+  /* ---- hero: trial onset ------------------------------------------------ */
+  & .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    height: calc(100svh - 3.8rem);
+    min-height: 560px;
+    max-height: 960px;
+  }
+  /* the fixation cross, on the vertical midline */
+  & .hero::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 40px;
+    height: 40px;
+    translate: -50% -50%;
+    background: var(--cross);
+    z-index: 4;
+  }
+  & .hero-figure {
+    position: relative;
+    grid-column: 2;
+    grid-row: 1;
+    left: auto;
+    align-self: end;
+    justify-self: center;
+    height: 94%;
+    max-width: none;
+    aspect-ratio: 640 / 802;
+    background-position: bottom center;
+  }
+  & .gaze {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    /* multiply: the face stays visible through the fixations, only tinted */
+    mix-blend-mode: multiply;
+  }
+  & .gaze .fx-fix {
+    fill: var(--marker);
+    fill-opacity: 0.5;
+    stroke: #0b0b0b;
+    stroke-width: 1.6;
+  }
+  & .gaze .fx-sac {
+    stroke: #0b0b0b;
+    stroke-width: 2;
+    fill: none;
+  }
+  & .gaze .fx-num {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    fill: #0b0b0b;
+  }
+  & .hero-inner {
+    grid-column: 1;
+    grid-row: 1;
+    border: 0;
+    align-self: center;
+    padding: 0 3.5rem 0 clamp(1.5rem, 5vw, 5rem);
+  }
+  & .hero h1 {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    font-weight: 820;
+    font-stretch: 62%;
+    font-size: clamp(3rem, 8.8vw, 9.4rem);
+    line-height: 0.84;
+    letter-spacing: -0.012em;
+    white-space: nowrap;
+    color: #0b0b0b;
+  }
+  & .hero h1 .n1,
+  & .hero h1 .n2 {
+    font-weight: 820;
+    color: #0b0b0b;
+  }
+  & .hero h1 .n2 {
+    -webkit-text-stroke: 2px #0b0b0b;
+    color: transparent;
+  }
+  & .role {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    margin-top: 1.6rem;
+    color: #0b0b0b;
+  }
+  & .scroll-cue {
+    color: #0b0b0b;
+    font-family: var(--font-mono);
+  }
+
+  /* ---- welcome: one centred column, the way gaze narrows ---------------- */
+  & .intro {
+    max-width: 44rem;
+    padding: 7rem 1.5rem 2rem;
+  }
+  & .intro > .lead {
+    text-align: center;
+    text-transform: uppercase;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-stretch: 62%;
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    line-height: 0.9;
+    margin-bottom: 3rem;
+  }
+  & .intro > .lead::before {
+    content: "";
+    display: block;
+    width: 30px;
+    height: 30px;
+    margin: 0 auto 2.2rem;
+    background: var(--cross);
+  }
+  & .intro > p:not(.lead) {
+    font-size: 1.12rem;
+    line-height: 1.7;
+  }
+  & .intro a,
+  & .prose a {
+    color: #0b0b0b;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  & .intro a:hover,
+  & .prose a:hover {
+    background: var(--marker);
+  }
+  & .squiggle {
+    background-image: none;
+    padding-bottom: 0;
+  }
+  & .hl {
+    background-size: 100% 100%;
+    background-position: 0 0;
+    padding: 0.04em 0.25em;
+    border-radius: 0;
+    font-weight: 700;
+  }
+
+  /* ---- scroll stage: fixations and saccades ----------------------------- */
+  & .stage-inner {
+    max-width: 1100px;
+  }
+  & .stage-eyebrow {
+    font-family: var(--font-mono);
+    color: #0b0b0b;
+    letter-spacing: 0.08em;
+  }
+  & .stage-h {
+    text-transform: uppercase;
+    font-weight: 800;
+    font-stretch: 62%;
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    line-height: 0.88;
+  }
+  & .stage-read [data-ties] {
+    font-size: 2.6rem;
+  }
+  & .stage-svg .n {
+    fill: var(--marker);
+    stroke: #0b0b0b;
+    stroke-width: 2;
+  }
+  & .stage-svg .n-self {
+    fill: #0b0b0b;
+    stroke: #0b0b0b;
+  }
+  & .stage-svg .lk {
+    stroke: #0b0b0b;
+    stroke-width: 1.4;
+  }
+  & .field-caption {
+    max-width: 44rem;
+    text-align: center;
+  }
+  & .field-caption figcaption {
+    color: #0b0b0b;
+    margin: 0 auto;
+  }
+
+  /* ---- signposts: areas of interest ------------------------------------- */
+  & .signposts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.6rem;
+    margin-top: 6rem;
+  }
+  & .signpost {
+    position: relative;
+    min-height: 15rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.6rem;
+    border: 2px dashed #0b0b0b;
+    border-radius: 0;
+    transition: background-color 160ms steps(2, end);
+  }
+  & .signpost:hover,
+  & .signpost:focus-visible {
+    background: var(--marker);
+    border-style: solid;
+  }
+  & .signpost .eyebrow {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: #0b0b0b;
+  }
+  & .signpost h2 {
+    text-transform: uppercase;
+    font-weight: 800;
+    font-stretch: 62%;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    line-height: 0.9;
+  }
+  & .signpost .desc {
+    color: #0b0b0b;
+  }
+
+  & .connect {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  /* .intro a sets link colour for running text; the dark pills need their own */
+  & .connect-card,
+  & .intro a.connect-card {
+    color: #ececec;
+    background: #0b0b0b;
+    text-decoration: none;
+  }
+  & .connect-card:hover,
+  & .connect-card:focus-visible {
+    border-color: var(--marker);
+  }
+  & .badge {
+    background: var(--marker);
+    color: #0b0b0b;
+    font-family: var(--font-mono);
+  }
+  & .connect-title {
+    font-family: var(--font-display);
+    font-stretch: 80%;
+    font-weight: 700;
+  }
+  & .connect-desc {
+    color: #c8c8c8;
+  }
+
+  /* the visitor's scanpath, drawn by VersionFX into the fixed layer. Multiply, so the
+     acid fixations tint the grey and the black text under them stays black. */
+  & .fx-layer {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+  }
+  & .fx-scan {
+    display: block;
+    overflow: visible;
+  }
+  & .fx-scan .fx-fix {
+    fill: var(--marker);
+    fill-opacity: 0.75;
+    stroke: #0b0b0b;
+    stroke-width: 1.5;
+  }
+  & .fx-scan .fx-sac {
+    stroke: #0b0b0b;
+    stroke-width: 1.2;
+  }
+  & .fx-scan .fx-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    fill: #0b0b0b;
+  }
+  & .rows .dwell {
+    top: auto;
+    bottom: 0.5rem;
+  }
+  & .pubs li,
+  & .wip li {
+    padding-right: 4.2rem;
+  }
+
+  /* the dwell timer B's script writes into anything being read */
+  & .dwell {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.6rem;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: #0b0b0b;
+    background: var(--marker);
+    padding: 0.05rem 0.35rem;
+    pointer-events: none;
+  }
+
+  /* ---- inner pages: everything on the midline ---------------------------- */
+  & .page {
+    max-width: 1000px;
+    padding: 4.5rem 1.5rem 5rem;
+  }
+  & .page > .eyebrow {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    color: #0b0b0b;
+  }
+  & .page > .eyebrow::before {
+    content: "";
+    display: block;
+    width: 34px;
+    height: 34px;
+    margin: 0 auto 1.6rem;
+    background: var(--cross);
+  }
+  & .page > h1 {
+    text-align: center;
+    text-transform: uppercase;
+    font-weight: 820;
+    font-stretch: 62%;
+    font-size: clamp(2.8rem, 8vw, 6.8rem);
+    line-height: 0.86;
+    max-width: 15ch;
+    margin: 0.6rem auto 3.5rem;
+  }
+  & .page .prose {
+    max-width: 42rem;
+    margin: 0 auto;
+  }
+  & .page .prose .lead {
+    font-size: 1.18rem;
+  }
+  & .section-heading,
+  & .group-head {
+    text-align: center;
+    text-transform: uppercase;
+    font-weight: 820;
+    font-stretch: 62%;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    line-height: 0.9;
+    border: 0;
+    padding: 0;
+    margin: 6rem 0 2.5rem;
+  }
+  & .section-heading::before,
+  & .group-head::before {
+    content: "";
+    display: block;
+    width: 22px;
+    height: 22px;
+    margin: 0 auto 1.4rem;
+    background: var(--target);
+  }
+
+  & .wip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem;
+  }
+  & .wip li {
+    position: relative;
+    border: 2px dashed #0b0b0b;
+    padding: 1.4rem 1.4rem 1.6rem;
+    transition: background-color 160ms steps(2, end);
+  }
+  & .wip li:hover {
+    background: var(--marker);
+    border-style: solid;
+  }
+  & .status {
+    font-family: var(--font-mono);
+    color: #0b0b0b;
+    letter-spacing: 0.04em;
+    font-weight: 600;
+    padding-right: 3rem;
+  }
+  & .wip h3 {
+    font-weight: 750;
+    font-stretch: 85%;
+    font-size: 1.22rem;
+    line-height: 1.2;
+    margin: 0.5rem 0 0.7rem;
+  }
+  & .blurb,
+  & .preprint,
+  & .authors,
+  & .venue {
+    color: #1a1a1a;
+  }
+
+  /* publications, numbered like trials */
+  & .pubs {
+    max-width: 48rem;
+    margin: 0 auto;
+    gap: 0.5rem;
+    counter-reset: trial;
+  }
+  & .pubs li {
+    position: relative;
+    counter-increment: trial;
+    grid-template-columns: 2.6rem 4.6rem minmax(0, 1fr);
+    gap: 0 1rem;
+    padding: 1.1rem 1rem;
+    outline: 2px dashed transparent;
+    outline-offset: -2px;
+  }
+  & .pubs li::before {
+    content: counter(trial, decimal-leading-zero);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding-top: 0.2rem;
+  }
+  & .pubs li:hover {
+    outline-color: #0b0b0b;
+    background: rgba(230, 255, 46, 0.28);
+  }
+  & .year {
+    font-family: var(--font-mono);
+    color: #0b0b0b;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  & .pub-title {
+    font-family: var(--font-display);
+    font-weight: 750;
+    font-stretch: 85%;
+    font-size: 1.18rem;
+    line-height: 1.22;
+  }
+  & .meta a,
+  & .preprint a {
+    color: #0b0b0b;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    text-decoration: underline;
+  }
+
+  /* engagements */
+  & .page .filters {
+    justify-content: center;
+    gap: 0.6rem;
+  }
+  & .filters button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    border-radius: 999px;
+    background: transparent;
+    border: 2px solid #0b0b0b;
+    color: #0b0b0b;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 0.4rem 0.9rem 0.4rem 0.5rem;
+  }
+  & .filters button::before {
+    content: "";
+    width: 20px;
+    height: 20px;
+    background: var(--target);
+    background-size: 20px 20px;
+  }
+  & .filters button:hover {
+    background: rgba(230, 255, 46, 0.45);
+  }
+  & .filters button[aria-pressed="true"] {
+    background: var(--marker);
+    border-color: #0b0b0b;
+    color: #0b0b0b;
+  }
+  & .count {
+    text-align: center;
+    font-family: var(--font-mono);
+    color: #0b0b0b;
+  }
+  & .rows {
+    max-width: 52rem;
+    margin: 0 auto;
+  }
+  & .rows li + li {
+    border-top: 0;
+  }
+  & .rows li {
+    position: relative;
+  }
+  & .rows a {
+    border-radius: 0;
+    outline: 2px dashed transparent;
+    outline-offset: -2px;
+    padding: 1.2rem 1rem;
+    transition: none;
+  }
+  & .rows a:hover,
+  & .rows a:focus-visible {
+    background: rgba(230, 255, 46, 0.28);
+    outline-color: #0b0b0b;
+  }
+  & .chip,
+  & .outlet,
+  & .date {
+    font-family: var(--font-mono);
+    color: #0b0b0b;
+    letter-spacing: 0.04em;
+  }
+  & .rows .title {
+    font-family: var(--font-display);
+    font-weight: 750;
+    font-stretch: 85%;
+    font-size: 1.22rem;
+  }
+  & .rows .role,
+  & .rows .org {
+    color: #1a1a1a;
+    font-size: 0.9rem;
+    letter-spacing: 0;
+    text-transform: none;
+    margin: 0;
+  }
+  & .arrow {
+    color: #0b0b0b;
+  }
+
+  /* interest group */
+  & .page .prose h2 {
+    text-align: center;
+    text-transform: uppercase;
+    font-weight: 820;
+    font-stretch: 62%;
+    font-size: 2.2rem;
+    margin: 3.6rem 0 1rem;
+  }
+  & .page .prose h2::before {
+    content: "";
+    display: block;
+    width: 22px;
+    height: 22px;
+    margin: 0 auto 1rem;
+    background: var(--cross);
+  }
+
+  /* contact */
+  & .page > .lead {
+    text-align: center;
+    color: #0b0b0b;
+    font-size: 1.15rem;
+    max-width: 36rem;
+    margin: 0 auto 3rem;
+  }
+  & .list {
+    max-width: 42rem;
+    margin: 0 auto;
+  }
+  & .list li {
+    border-bottom: 2px solid #0b0b0b;
+  }
+  & .k {
+    font-family: var(--font-mono);
+    color: #0b0b0b;
+    font-size: 0.75rem;
+  }
+  & .list a {
+    color: #0b0b0b;
+    font-weight: 700;
+  }
+  & .list a:hover {
+    background: var(--marker);
+  }
+  & .list li:first-child {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  & .list li:first-child a {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    font-weight: 820;
+    font-stretch: 62%;
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    text-align: center;
+    line-height: 1;
+  }
+  & .page #impressum {
+    scroll-margin-top: 2rem;
+  }
+  & .legal {
+    max-width: 42rem;
+    margin: 0 auto;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    columns: 2 16rem;
+    column-gap: 2.5rem;
+  }
+  & .legal p {
+    break-inside: avoid;
+  }
+  & .legal a {
+    color: #0b0b0b;
+  }
+
+  /* ---- footer ------------------------------------------------------------ */
+  & .foot-links a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* ---- arrivals: dispersed, then centred --------------------------------- */
+  @media (prefers-reduced-motion: no-preference) {
+    & [data-reveal] {
+      transform: translate(var(--dx, 0px), var(--dy, 0px));
+      filter: blur(3px);
+      transition:
+        opacity 700ms cubic-bezier(0.2, 0.7, 0.1, 1),
+        transform 900ms cubic-bezier(0.2, 0.7, 0.1, 1),
+        filter 900ms cubic-bezier(0.2, 0.7, 0.1, 1);
+      transition-delay: var(--reveal-delay, 0ms);
+    }
+    & [data-reveal].is-in {
+      transform: none;
+      filter: none;
+    }
+    & .hero::before {
+      animation: b-cross 700ms steps(1, end) both;
+    }
+    & .hero h1 .n1,
+    & .hero h1 .n2 {
+      display: block;
+      animation: b-centre 1500ms cubic-bezier(0.2, 0.7, 0.1, 1) 450ms both;
+    }
+    & .hero h1 .n2 {
+      animation-delay: 560ms;
+    }
+    & .word {
+      animation-delay: calc(var(--word-delay, 0ms) + 900ms);
+    }
+  }
+
+  @media (max-width: 1000px) {
+    & .hero {
+      display: flex;
+      flex-direction: column;
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      padding: 3rem 1.5rem 0;
+    }
+    & .hero::before {
+      top: 1.4rem;
+      width: 28px;
+      height: 28px;
+    }
+    & .hero-inner {
+      order: 1;
+      padding: 1.5rem 0 1.5rem;
+      border: 0;
+    }
+    & .hero h1 {
+      font-size: clamp(2.8rem, 15vw, 6rem);
+    }
+    & .hero-figure {
+      order: 2;
+      height: auto;
+      width: 78%;
+      max-width: 340px;
+      align-self: center;
+      margin-top: 0;
+    }
+    & .signposts,
+    & .connect,
+    & .wip {
+      grid-template-columns: 1fr;
+    }
+    & .pubs li {
+      grid-template-columns: 2.4rem minmax(0, 1fr);
+    }
+    & .pubs li > div {
+      grid-column: 2;
+    }
+    & .legal {
+      columns: 1;
+    }
+  }
+}
+
+@keyframes b-cross {
+  0% {
+    opacity: 1;
+    scale: 1.6;
+  }
+  60% {
+    scale: 1;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+/* dispersed wide, then the letters close in on the centre */
+@keyframes b-centre {
+  from {
+    opacity: 0;
+    letter-spacing: 0.55em;
+    font-stretch: 125%;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    letter-spacing: -0.012em;
+    font-stretch: 62%;
+    filter: none;
+  }
+}

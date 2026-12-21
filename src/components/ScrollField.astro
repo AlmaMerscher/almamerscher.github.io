@@ -79,6 +79,18 @@
       nodeG.appendChild(c);
       return c;
     });
+    // A square per person too, for the version that draws people as lit windows.
+    // CSS shows one shape or the other; both are moved, so switching is instant.
+    const squares = N.map((n, i) => {
+      const s = document.createElementNS(NS, "rect");
+      const size = i === 0 ? 20 : 14;
+      s.setAttribute("width", size);
+      s.setAttribute("height", size);
+      s.dataset.half = size / 2;
+      s.setAttribute("class", i === 0 ? "w w-self" : "w");
+      nodeG.appendChild(s);
+      return s;
+    });
     const lines = PAIRS.map(() => {
       const l = document.createElementNS(NS, "line");
       l.setAttribute("stroke-width", "1.6");
@@ -103,6 +115,10 @@
       circles.forEach((c, i) => {
         c.setAttribute("cx", pts[i][0].toFixed(1));
         c.setAttribute("cy", pts[i][1].toFixed(1));
+        const s = squares[i];
+        const h = +s.dataset.half;
+        s.setAttribute("x", (pts[i][0] - h).toFixed(1));
+        s.setAttribute("y", (pts[i][1] - h).toFixed(1));
       });
 
       let alive = 0;
@@ -243,6 +259,9 @@
   }
   .stage-svg :global(.lk) {
     stroke: var(--accent);
+  }
+  .stage-svg :global(.w) {
+    display: none;
   }
 
   .field-caption {

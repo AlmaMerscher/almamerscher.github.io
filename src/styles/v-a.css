@@ -1,0 +1,734 @@
+/* ===========================================================================
+   A — NIGHT
+   The city after dark, seen from across the street: every lit window is
+   somebody, near the others and not with them. The ground is the night itself
+   (a blue-black, not neutral black), and the one warm colour is window light,
+   so "lit" always means "someone is there". Things switch on when they arrive
+   and when you point at them.
+   =========================================================================== */
+:root[data-version="a"]:not(#_) {
+  --bg: #0a1024;
+  --surface: #0e1530;
+  --surface-hover: #121b3f;
+  --text: #f3ead9;
+  --text-muted: #a7aec6;
+  --border: rgba(243, 234, 217, 0.15);
+
+  --teal: #0a1024;
+  --teal-deep: #060a18;
+  --on-teal: #f3ead9;
+  --on-teal-muted: #a7aec6;
+  --rule-on-teal: rgba(243, 234, 217, 0.2);
+  --foot-text: #a7aec6;
+
+  --accent: #ffb547;
+  --accent-deep: #ffc670;
+  --marker: #ffb547;
+  --on-marker: #0a1024;
+  --mustard: #ffc670;
+  --on-accent: #0a1024;
+  --link-card-bg: transparent;
+  --link-card-accent: #ffc670;
+  --window-off: #1c2650;
+
+  --cat-1: #ffb547;
+  --cat-2: #ffd98a;
+  --cat-3: #ff9f80;
+  --cat-4: #a9c0ff;
+
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", Georgia, serif;
+  --font-display: "Fraunces Variable", Georgia, serif;
+
+  --night-italic: "SOFT" 100, "WONK" 1, "opsz" 144;
+
+  & body {
+    background: var(--bg);
+  }
+  & ::selection {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  /* ---- nav ------------------------------------------------------------ */
+  & .site-nav {
+    border-bottom: 0;
+    position: relative;
+    z-index: 5;
+  }
+  & .brand {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.2rem;
+    font-variation-settings: var(--night-italic);
+  }
+  & .links a {
+    position: relative;
+    color: var(--text-muted);
+    font-size: 0.74rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition: color 400ms ease;
+  }
+  & .links a::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -7px;
+    height: 1px;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  & .links a:hover {
+    color: var(--accent);
+  }
+  & .links a:hover::after {
+    transform: scaleX(1);
+  }
+
+  /* ---- hero: the street at night ---------------------------------------- */
+  & .hero {
+    display: block;
+    height: calc(100svh - 3.7rem);
+    min-height: 560px;
+    max-height: 980px;
+  }
+  & .hero-fx {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+  & .hero-fx canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  & .hero-figure {
+    left: auto;
+    right: clamp(0px, 5vw, 96px);
+    height: 90%;
+    max-width: 44%;
+    background-position: bottom right;
+    z-index: 2;
+  }
+  & .hero-inner {
+    position: relative;
+    z-index: 3;
+    border: 0;
+    max-width: 60%;
+    padding: clamp(2.5rem, 9vh, 7rem) 0 0 clamp(1.5rem, 6vw, 6rem);
+  }
+  & .hero h1 {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(3.2rem, 9vw, 8.6rem);
+    line-height: 0.86;
+    letter-spacing: -0.035em;
+    font-variation-settings: var(--night-italic);
+  }
+  & .hero h1 .n1 {
+    font-weight: 300;
+  }
+  & .hero h1 .n2 {
+    font-weight: 560;
+    font-style: normal;
+    color: var(--accent);
+    padding-left: 0.55em;
+  }
+  & .role {
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    letter-spacing: 0.24em;
+    margin-top: 1.6rem;
+  }
+  & .scroll-cue {
+    left: clamp(1.5rem, 6vw, 6rem);
+    right: auto;
+    color: var(--accent);
+    font-size: 1.2rem;
+  }
+
+  /* ---- welcome ---------------------------------------------------------- */
+  & .intro {
+    max-width: 1120px;
+    padding: 7rem clamp(1.5rem, 6vw, 6rem) 2rem;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 0 clamp(2rem, 5vw, 5rem);
+  }
+  & .intro > .lead {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: start;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(2.2rem, 4vw, 3.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    font-variation-settings: var(--night-italic);
+  }
+  & .intro > p:not(.lead) {
+    grid-column: 2;
+    font-size: 1.08rem;
+    line-height: 1.8;
+  }
+  & .intro > .stage,
+  & .intro > .field-caption,
+  & .intro > .signposts,
+  & .intro > .connect {
+    grid-column: 1 / -1;
+  }
+  & .intro a,
+  & .prose a {
+    color: var(--accent-deep);
+    text-decoration-color: rgba(255, 181, 71, 0.5);
+  }
+  & .squiggle {
+    background-image: none;
+    padding-bottom: 0;
+  }
+  /* the marker is a lit pane: the whole phrase is lit, not underlined */
+  & .hl {
+    background-size: 100% 100%;
+    background-position: 0 0;
+    padding: 0.02em 0.28em;
+    box-shadow: 0 0 26px rgba(255, 181, 71, 0.4);
+    border-radius: 1px;
+  }
+
+  /* ---- the scroll stage: people as windows ------------------------------ */
+  & .stage-h {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(2rem, 4.2vw, 3.4rem);
+    font-variation-settings: var(--night-italic);
+  }
+  & .stage-eyebrow {
+    color: var(--accent);
+    letter-spacing: 0.24em;
+  }
+  & .stage-svg .n {
+    display: none;
+  }
+  & .stage-svg .w {
+    display: inline;
+    fill: var(--accent);
+    filter: drop-shadow(0 0 6px rgba(255, 181, 71, 0.75));
+  }
+  & .stage-svg .w-self {
+    fill: #fff4dc;
+  }
+  & .stage-svg .lk {
+    stroke: var(--accent);
+    stroke-width: 1;
+  }
+  & .field-caption figcaption {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.15rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+
+  /* ---- signposts: two windows that switch on ---------------------------- */
+  & .signposts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-top: 6rem;
+  }
+  & .signpost {
+    position: relative;
+    overflow: hidden;
+    min-height: 17rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 2rem 2rem 2.2rem;
+    border: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--surface);
+    transition:
+      background-color 600ms ease,
+      color 600ms ease,
+      box-shadow 600ms ease;
+  }
+  /* mullions, kept to the upper pane so they never cross the text */
+  & .signpost::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 42%;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(var(--border), var(--border)) 50% 0 / 1px 100% no-repeat;
+    pointer-events: none;
+  }
+  & .signpost h2 {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(1.9rem, 3.2vw, 2.7rem);
+    font-variation-settings: var(--night-italic);
+  }
+  & .signpost .eyebrow {
+    color: var(--accent);
+    letter-spacing: 0.22em;
+    transition: color 600ms ease;
+  }
+  & .signpost .desc {
+    color: var(--text-muted);
+    transition: color 600ms ease;
+  }
+  & .signpost:hover,
+  & .signpost:focus-visible {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+    box-shadow:
+      0 0 70px rgba(255, 181, 71, 0.35),
+      inset 0 0 60px rgba(255, 244, 220, 0.35);
+  }
+  & .signpost:hover .eyebrow,
+  & .signpost:hover .desc,
+  & .signpost:focus-visible .eyebrow,
+  & .signpost:focus-visible .desc {
+    color: var(--on-accent);
+  }
+
+  & .connect {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+  & .connect-card {
+    border-radius: 0;
+    border: 1px solid var(--border);
+    padding: 1rem 1.3rem;
+  }
+  & .connect-card:hover,
+  & .connect-card:focus-visible {
+    border-color: var(--accent);
+    transform: none;
+  }
+  & .badge {
+    border-radius: 0;
+    width: 2.1rem;
+    height: 2.6rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 0 0 20px rgba(255, 181, 71, 0.55);
+    font-family: var(--font-sans);
+  }
+  & .connect-title {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.25rem;
+  }
+  & .connect-desc {
+    color: var(--text-muted);
+  }
+
+  /* ---- inner pages ------------------------------------------------------ */
+  & .page {
+    max-width: 1120px;
+    padding: 5.5rem clamp(1.5rem, 6vw, 6rem) 4rem;
+  }
+  & .page > .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    color: var(--accent);
+    font-weight: 500;
+    letter-spacing: 0.26em;
+  }
+  & .page > .eyebrow::before {
+    content: "";
+    width: 0.62rem;
+    height: 0.85rem;
+    background: var(--accent);
+    box-shadow: 0 0 16px var(--accent);
+  }
+  & .page > h1 {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(3rem, 8vw, 7rem);
+    line-height: 0.9;
+    letter-spacing: -0.035em;
+    font-variation-settings: var(--night-italic);
+    max-width: 15ch;
+    margin: 0.4rem 0 3.5rem;
+  }
+  & .page .prose {
+    max-width: 64ch;
+  }
+  & .page .prose .lead {
+    font-size: 1.2rem;
+    line-height: 1.75;
+  }
+  & .page .prose .lead::first-line {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.35em;
+  }
+  & .section-heading,
+  & .group-head {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    border: 0;
+    padding: 0;
+    margin: 6rem 0 2rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-variation-settings: var(--night-italic);
+  }
+  & .section-heading::after,
+  & .group-head::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent), rgba(255, 181, 71, 0));
+  }
+
+  /* work in progress: rooms in one building */
+  & .wip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  & .wip li {
+    position: relative;
+    border: 0;
+    padding: 2rem 1.8rem 2.2rem;
+    background: var(--bg);
+    transition: background-color 600ms ease;
+  }
+  & .wip li::before {
+    content: "";
+    position: absolute;
+    top: 1.8rem;
+    right: 1.8rem;
+    width: 0.55rem;
+    height: 0.75rem;
+    background: var(--window-off);
+    transition:
+      background-color 500ms ease,
+      box-shadow 500ms ease;
+  }
+  & .wip li:hover {
+    background: var(--surface);
+  }
+  & .wip li:hover::before {
+    background: var(--accent);
+    box-shadow: 0 0 14px var(--accent);
+  }
+  & .status {
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    padding-right: 1.5rem;
+  }
+  & .wip h3 {
+    font-family: var(--font-display);
+    font-weight: 450;
+    font-size: 1.3rem;
+    line-height: 1.22;
+    margin: 0.5rem 0 0.7rem;
+  }
+  & .blurb,
+  & .preprint {
+    color: var(--text-muted);
+  }
+
+  /* publications: the year stays lit in the margin while its papers pass */
+  & .pubs {
+    gap: 0;
+  }
+  & .pubs li {
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: 0 2.5rem;
+    padding: 1.8rem 0;
+    border-top: 1px solid var(--border);
+  }
+  & .pubs li.yr-same {
+    border-top-color: transparent;
+    padding-top: 0.6rem;
+  }
+  & .pubs li.yr-same .year {
+    visibility: hidden;
+  }
+  & .year {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: 2.6rem;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+    font-variation-settings: var(--night-italic);
+    padding-top: 0;
+    text-shadow: 0 0 22px rgba(255, 181, 71, 0.35);
+  }
+  & .pub-title {
+    font-family: var(--font-display);
+    font-weight: 450;
+    font-size: 1.22rem;
+    line-height: 1.3;
+    margin: 0.3rem 0;
+  }
+  & .authors,
+  & .venue {
+    color: var(--text-muted);
+  }
+  & .authors strong {
+    color: var(--text);
+  }
+  & .meta a,
+  & .preprint a {
+    color: var(--accent-deep);
+  }
+
+  /* engagements */
+  & .page .filters {
+    gap: 0.6rem;
+    margin: 0 0 1rem;
+  }
+  & .filters button {
+    border-radius: 0;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    padding: 0.65rem 1.05rem;
+    transition:
+      background-color 500ms ease,
+      color 500ms ease,
+      box-shadow 500ms ease;
+  }
+  & .filters button:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  & .filters button[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent);
+    box-shadow: 0 0 28px rgba(255, 181, 71, 0.45);
+  }
+  & .count {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 1.05rem;
+  }
+  & .group {
+    margin-top: 1rem;
+  }
+  & .rows a {
+    grid-template-columns: 7.5rem minmax(0, 1fr) auto;
+    border-radius: 0;
+    padding: 1.6rem 1rem;
+    transition:
+      background-color 500ms ease,
+      box-shadow 500ms ease;
+  }
+  & .rows a:hover,
+  & .rows a:focus-visible {
+    background: var(--surface-hover);
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  & .chip {
+    letter-spacing: 0.2em;
+  }
+  & .rows .title {
+    font-family: var(--font-display);
+    font-weight: 450;
+    font-size: 1.32rem;
+    line-height: 1.25;
+  }
+  & .rows .role {
+    font-family: var(--font-display);
+    letter-spacing: 0;
+    text-transform: none;
+    margin: 0;
+    font-size: 0.95rem;
+  }
+  & .arrow {
+    color: var(--accent);
+  }
+
+  /* interest group */
+  & .page .prose h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: 1.9rem;
+    margin: 3.4rem 0 0.8rem;
+    font-variation-settings: var(--night-italic);
+  }
+  & .page .prose h2::before {
+    content: "";
+    flex: none;
+    width: 0.5rem;
+    height: 0.7rem;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+
+  /* contact */
+  & .page > .lead {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: clamp(1.4rem, 2.6vw, 2rem);
+    line-height: 1.3;
+    color: var(--text);
+    max-width: 32ch;
+    margin-bottom: 3rem;
+    font-variation-settings: var(--night-italic);
+  }
+  & .list {
+    gap: 0;
+  }
+  & .list li {
+    padding: 1.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  & .k {
+    font-size: 0.7rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  & .list a {
+    color: var(--text);
+    transition: color 400ms ease, text-shadow 400ms ease;
+  }
+  & .list a:hover {
+    color: var(--accent);
+    text-shadow: 0 0 18px rgba(255, 181, 71, 0.5);
+  }
+  & .list li:first-child a {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 300;
+    font-size: clamp(1.8rem, 4.4vw, 3.2rem);
+    color: var(--accent);
+    font-variation-settings: var(--night-italic);
+  }
+  & .legal {
+    columns: 2 18rem;
+    column-gap: 3rem;
+    color: var(--text-muted);
+  }
+  & .legal p {
+    break-inside: avoid;
+  }
+  & .legal strong {
+    color: var(--text);
+  }
+
+  /* ---- footer ------------------------------------------------------------ */
+  & .site-foot {
+    margin-top: 7rem;
+    border-top: 1px solid var(--border);
+  }
+  & .foot-links a:hover {
+    color: var(--accent);
+  }
+
+  /* ---- arrivals: things switch on rather than slide in --------------------- */
+  @media (prefers-reduced-motion: no-preference) {
+    & [data-reveal] {
+      transform: none;
+      filter: brightness(0.15);
+      transition:
+        opacity 1100ms ease,
+        filter 1400ms cubic-bezier(0.2, 0.7, 0.1, 1);
+      transition-delay: var(--reveal-delay, 0ms);
+    }
+    & [data-reveal].is-in {
+      filter: none;
+    }
+    & .word {
+      animation-name: a-word-on;
+      animation-duration: 1200ms;
+    }
+  }
+
+  @media (max-width: 1000px) {
+    & .hero {
+      display: flex;
+      flex-direction: column;
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      padding: 2.5rem 1.5rem 0;
+    }
+    & .hero-inner {
+      order: 1;
+      max-width: none;
+      padding: 0 0 1.5rem;
+      border: 0;
+    }
+    & .hero-figure {
+      order: 2;
+      position: relative;
+      right: auto;
+      height: auto;
+      width: 70%;
+      max-width: 300px;
+      align-self: flex-end;
+      margin-right: -1.5rem;
+    }
+    & .intro {
+      display: block;
+      padding-top: 4rem;
+    }
+    & .intro > .lead {
+      margin-bottom: 2rem;
+    }
+    & .signposts,
+    & .connect,
+    & .wip {
+      grid-template-columns: 1fr;
+    }
+    & .pubs li {
+      grid-template-columns: 1fr;
+    }
+    & .pubs li.yr-same .year {
+      display: none;
+    }
+    & .rows a {
+      grid-template-columns: 1fr auto;
+    }
+  }
+}
+
+@keyframes a-word-on {
+  from {
+    opacity: 0;
+    filter: brightness(0.1);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}

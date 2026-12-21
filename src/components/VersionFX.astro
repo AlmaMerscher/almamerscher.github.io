@@ -1,0 +1,748 @@
+---
+// The live part of versions A–D. Each version gets one behaviour that comes out of
+// Alma's own methods, and nothing runs in E.
+//
+//   A  lit windows in the hero; the visitor's pointer ties the nearest ones together
+//   B  the visitor's scanpath, a scanpath over the portrait's face, dwell timers
+//   C  the ground follows the hour of a day as you scroll; a clock; sample times
+//   D  a heart-rate strip that speeds up with scrolling and slows when you stop
+//
+// Rules shared with the rest of the site: no storage, no network, time-based motion
+// (never per-frame steps), reduced motion gets a still state, and everything is torn
+// down on version switch and before the router swaps the page.
+---
+
+<script is:inline>
+  (() => {
+    if (window.__vfxReady) return;
+    window.__vfxReady = true;
+
+    const root = document.documentElement;
+    const mqReduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const mqFine = window.matchMedia("(pointer: fine)");
+    const NS = "http://www.w3.org/2000/svg";
+    const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+    const svgEl = (tag, attrs = {}) => {
+      const e = document.createElementNS(NS, tag);
+      for (const k in attrs) e.setAttribute(k, attrs[k]);
+      return e;
+    };
+    // seeded, so the city and the dispersal are the same on every visit
+    const rng = (seed) => () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    // run fn every frame while `el` is on screen; returns a stop function
+    const loopWhileVisible = (el, fn) => {
+      let raf = null;
+      let last = performance.now();
+      const tick = (now) => {
+        const dt = Math.min(0.1, (now - last) / 1000);
+        last = now;
+        fn(dt, now);
+        raf = requestAnimationFrame(tick);
+      };
+      const start = () => {
+        if (raf === null) {
+          last = performance.now();
+          raf = requestAnimationFrame(tick);
+        }
+      };
+      const stop = () => {
+        if (raf !== null) cancelAnimationFrame(raf);
+        raf = null;
+      };
+      let io = null;
+      if (el && "IntersectionObserver" in window) {
+        io = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? start() : stop())));
+        io.observe(el);
+      } else start();
+      return () => {
+        stop();
+        if (io) io.disconnect();
+      };
+    };
+
+    // Same year twice in a row: A and C show the year once, at the top of its run.
+    function markYears() {
+      let prev = null;
+      document.querySelectorAll(".pubs li").forEach((li) => {
+        const y = (li.querySelector(".year") || {}).textContent;
+        li.classList.toggle("yr-same", !!y && y.trim() === prev);
+        prev = y ? y.trim() : null;
+      });
+    }
+
+    /* =====================================================================
+       A — lit windows
+       ===================================================================== */
+    function startA() {
+      const hero = document.querySelector(".hero");
+      const host = hero && hero.querySelector(".hero-fx");
+      if (!host) return () => {};
+      const canvas = document.createElement("canvas");
+      host.appendChild(canvas);
+      const ctx = canvas.getContext("2d");
+      const reduced = mqReduced.matches;
+
+      let W = 0, H = 0, dpr = 1, wins = [], base = null;
+      let pointer = null, scrollP = 0, flickClock = 0;
+
+      const build = () => {
+        const r = hero.getBoundingClientRect();
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        W = Math.max(1, Math.round(r.width));
+        H = Math.max(1, Math.round(r.height));
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        const fig = hero.querySelector(".hero-figure").getBoundingClientRect();
+        // keep the street out from behind the portrait: its file is flattened onto
+        // the night colour, so a building behind it would show a rectangle
+        const fx0 = fig.left - r.left - 8;
+        const fx1 = fig.right - r.left + 8;
+        const rand = rng(1907);
+        base = document.createElement("canvas");
+        base.width = W * dpr;
+        base.height = H * dpr;
+        const b = base.getContext("2d");
+        b.scale(dpr, dpr);
+        wins = [];
+        const maxH = H * (W < 1000 ? 0.42 : 0.47);
+        let x = -12;
+        while (x < W) {
+          const bw = 46 + rand() * 118;
+          const bh = maxH * (0.32 + rand() * 0.68);
+          if (!(x + bw > fx0 && x < fx1)) {
+            const top = H - bh;
+            b.fillStyle = rand() < 0.5 ? "#111a3a" : "#0e1632";
+            b.fillRect(x, top, bw, bh);
+            const cw = 9 + Math.floor(rand() * 5);
+            const ch = 13 + Math.floor(rand() * 6);
+            const ww = Math.max(3, cw - 5 - Math.floor(rand() * 2));
+            const wh = Math.max(5, ch - 6 - Math.floor(rand() * 2));
+            const cols = Math.floor((bw - 10) / cw);
+            const rows = Math.floor((bh - 12) / ch);
+            const ox = x + (bw - cols * cw) / 2 + (cw - ww) / 2;
+            for (let i = 0; i < rows; i++) {
+              for (let j = 0; j < cols; j++) {
+                const wx = Math.round(ox + j * cw);
+                const wy = Math.round(top + 9 + i * ch);
+                b.fillStyle = "#19224a";
+                b.fillRect(wx, wy, ww, wh);
+                const on = rand() < 0.27;
+                wins.push({
+                  x: wx, y: wy, w: ww, h: wh, on,
+                  bed: rand(), // the hour this room goes to sleep, as scroll progress
+                  cool: rand() < 0.13, // a screen rather than a lamp
+                  warm: 170 + Math.floor(rand() * 40),
+                  g: on ? 1 : 0,
+                });
+              }
+            }
+          }
+          x += bw + (rand() < 0.32 ? 5 + rand() * 22 : 0);
+        }
+      };
+
+      const draw = (dt) => {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(base, 0, 0, W, H);
+        const k = dt ? 1 - Math.exp(-dt / 0.35) : 1;
+        const near = [];
+        for (const w of wins) {
+          let lit = w.on && w.bed > scrollP * 1.2;
+          let d = Infinity;
+          if (pointer) {
+            d = Math.hypot(w.x + w.w / 2 - pointer.x, w.y + w.h / 2 - pointer.y);
+            if (d < 110) lit = true;
+          }
+          w.g += ((lit ? 1 : 0) - w.g) * k;
+          if (w.g > 0.02) {
+            ctx.fillStyle = w.cool
+              ? `rgba(169,192,255,${(0.8 * w.g).toFixed(3)})`
+              : `rgba(255,${w.warm},90,${(0.9 * w.g).toFixed(3)})`;
+            ctx.fillRect(w.x, w.y, w.w, w.h);
+          }
+          if (pointer && w.g > 0.6 && d < 240) near.push([d, w]);
+        }
+        if (pointer && near.length) {
+          near.sort((a, b) => a[0] - b[0]);
+          const pick = near.slice(0, 5);
+          ctx.lineWidth = 1;
+          pick.forEach(([d, w], i) => {
+            ctx.strokeStyle = `rgba(255,181,71,${(0.75 - i * 0.12).toFixed(2)})`;
+            ctx.beginPath();
+            ctx.moveTo(pointer.x, pointer.y);
+            ctx.lineTo(w.x + w.w / 2, w.y + w.h / 2);
+            ctx.stroke();
+          });
+          ctx.fillStyle = "#fff4dc";
+          ctx.fillRect(pointer.x - 3, pointer.y - 4, 6, 8);
+        }
+      };
+
+      build();
+      if (reduced) {
+        draw(0);
+        const onResize = () => {
+          build();
+          draw(0);
+        };
+        window.addEventListener("resize", onResize);
+        return () => {
+          window.removeEventListener("resize", onResize);
+          canvas.remove();
+        };
+      }
+
+      const onMove = (e) => {
+        const r = hero.getBoundingClientRect();
+        pointer = { x: e.clientX - r.left, y: e.clientY - r.top };
+      };
+      const onLeave = () => (pointer = null);
+      let resizeT = null;
+      const onResize = () => {
+        clearTimeout(resizeT);
+        resizeT = setTimeout(build, 150);
+      };
+      hero.addEventListener("pointermove", onMove);
+      hero.addEventListener("pointerleave", onLeave);
+      window.addEventListener("resize", onResize);
+
+      const stopLoop = loopWhileVisible(hero, (dt) => {
+        const r = hero.getBoundingClientRect();
+        scrollP = clamp(-r.top / Math.max(1, r.height));
+        // somebody switches a light every so often
+        flickClock += dt;
+        if (flickClock > 1.3) {
+          flickClock = 0;
+          const w = wins[Math.floor(Math.random() * wins.length)];
+          if (w) w.on = !w.on;
+        }
+        draw(dt);
+      });
+
+      return () => {
+        stopLoop();
+        hero.removeEventListener("pointermove", onMove);
+        hero.removeEventListener("pointerleave", onLeave);
+        window.removeEventListener("resize", onResize);
+        canvas.remove();
+      };
+    }
+
+    /* =====================================================================
+       B — fixation
+       ===================================================================== */
+    function startB() {
+      const stops = [];
+      const reduced = mqReduced.matches;
+
+      // things arrive dispersed, then settle on the centre
+      const rand = rng(31);
+      document.querySelectorAll("[data-reveal]").forEach((el) => {
+        el.style.setProperty("--dx", `${Math.round((rand() - 0.5) * 180)}px`);
+        el.style.setProperty("--dy", `${Math.round((rand() - 0.5) * 40)}px`);
+      });
+
+      // a face-viewing scanpath over the portrait: eyes, eyes, mouth — the triangle
+      // people trace when they look at a face. Coordinates in the photo's 640×802 frame.
+      const gaze = document.querySelector(".hero .gaze");
+      if (gaze) {
+        gaze.innerHTML = "";
+        const P = [
+          [358, 222, 0.32], [313, 189, 0.62], [404, 198, 0.74],
+          [350, 292, 0.46], [316, 192, 0.38], [402, 201, 0.55], [356, 252, 0.3],
+        ];
+        const g = svgEl("g");
+        gaze.appendChild(g);
+        const sac = [], fix = [], num = [];
+        P.forEach((p, i) => {
+          if (i) {
+            const l = svgEl("line", {
+              class: "fx-sac", x1: P[i - 1][0], y1: P[i - 1][1], x2: p[0], y2: p[1],
+            });
+            g.appendChild(l);
+            sac.push(l);
+          }
+        });
+        P.forEach((p, i) => {
+          const r = 9 + p[2] * 24;
+          const c = svgEl("circle", { class: "fx-fix", cx: p[0], cy: p[1], r: 0 });
+          const n = svgEl("text", { class: "fx-num", x: p[0] + r * 0.72 + 3, y: p[1] - r * 0.72 - 3 });
+          n.textContent = String(i + 1);
+          g.appendChild(c);
+          g.appendChild(n);
+          fix.push({ c, n, r });
+        });
+        // schedule: each fixation starts after the previous one plus a 60 ms saccade
+        const starts = [];
+        let acc = 0.5;
+        P.forEach((p) => {
+          starts.push(acc);
+          acc += p[2] + 0.06;
+        });
+        const cycle = acc + 2.6;
+        const paint = (t) => {
+          const fade = t > cycle - 0.6 ? clamp((cycle - t) / 0.6) : 1;
+          g.setAttribute("opacity", fade.toFixed(3));
+          fix.forEach((f, i) => {
+            const k = clamp((t - starts[i]) / P[i][2]);
+            f.c.setAttribute("r", (f.r * (k > 0 ? 0.35 + 0.65 * k : 0)).toFixed(1));
+            f.n.setAttribute("opacity", k > 0 ? 1 : 0);
+          });
+          sac.forEach((l, i) => l.setAttribute("opacity", t > starts[i + 1] ? 1 : 0));
+        };
+        if (reduced) {
+          paint(cycle - 0.7);
+        } else {
+          let t = 0;
+          stops.push(
+            loopWhileVisible(document.querySelector(".hero"), (dt) => {
+              t = (t + dt) % cycle;
+              paint(t);
+            })
+          );
+        }
+        stops.push(() => (gaze.innerHTML = ""));
+      }
+
+      // dwell time: how long the visitor has rested on each thing they read
+      const targets = document.querySelectorAll(".signpost, .wip li, .pubs li, .rows li");
+      const dwell = new Map();
+      let hovered = null;
+      let hoverStart = 0;
+      const label = (el) => {
+        let s = el.querySelector(":scope > .dwell");
+        if (!s) {
+          s = document.createElement("span");
+          s.className = "dwell";
+          s.setAttribute("aria-hidden", "true");
+          el.appendChild(s);
+        }
+        return s;
+      };
+      const show = (el, ms) => (label(el).textContent = `${(ms / 1000).toFixed(1)} s`);
+      const enter = (e) => {
+        hovered = e.currentTarget;
+        hoverStart = performance.now();
+      };
+      const leave = (e) => {
+        const el = e.currentTarget;
+        if (hovered === el) {
+          dwell.set(el, (dwell.get(el) || 0) + performance.now() - hoverStart);
+          show(el, dwell.get(el));
+          hovered = null;
+        }
+      };
+      targets.forEach((el) => {
+        el.addEventListener("pointerenter", enter);
+        el.addEventListener("pointerleave", leave);
+      });
+      let dwellRaf = null;
+      const dwellTick = () => {
+        if (hovered) show(hovered, (dwell.get(hovered) || 0) + performance.now() - hoverStart);
+        dwellRaf = requestAnimationFrame(dwellTick);
+      };
+      dwellRaf = requestAnimationFrame(dwellTick);
+      stops.push(() => {
+        cancelAnimationFrame(dwellRaf);
+        targets.forEach((el) => {
+          el.removeEventListener("pointerenter", enter);
+          el.removeEventListener("pointerleave", leave);
+          const s = el.querySelector(":scope > .dwell");
+          if (s) s.remove();
+        });
+      });
+
+      // the visitor's own scanpath: rest the pointer and a fixation grows there,
+      // move on and a saccade joins it to the next
+      const layer = document.querySelector(".fx-layer");
+      if (layer && mqFine.matches && !reduced) {
+        const svg = svgEl("svg", { class: "fx-scan", width: "100%", height: "100%" });
+        const g = svgEl("g");
+        svg.appendChild(g);
+        layer.appendChild(svg);
+        const KEEP = 6;
+        const fixes = [];
+        let cand = null;
+        let count = 0;
+        const onMove = (e) => {
+          const x = e.pageX, y = e.pageY;
+          if (!cand || Math.hypot(x - cand.x, y - cand.y) > 36) {
+            cand = { x, y, t0: performance.now(), f: null };
+          }
+        };
+        const onOut = (e) => {
+          if (!e.relatedTarget) cand = null;
+        };
+        document.addEventListener("pointermove", onMove, { passive: true });
+        document.addEventListener("pointerout", onOut);
+        let raf = requestAnimationFrame(function tick(now) {
+          if (cand && !cand.f && now - cand.t0 > 110) {
+            const prev = fixes[fixes.length - 1];
+            const f = { x: cand.x, y: cand.y, t0: cand.t0 };
+            if (prev) {
+              f.l = svgEl("line", { class: "fx-sac", x1: prev.x, y1: prev.y, x2: f.x, y2: f.y });
+              g.appendChild(f.l);
+            }
+            f.c = svgEl("circle", { class: "fx-fix", cx: f.x, cy: f.y, r: 6 });
+            f.n = svgEl("text", { class: "fx-num", x: f.x, y: f.y });
+            f.n.textContent = String(++count);
+            g.appendChild(f.c);
+            g.appendChild(f.n);
+            fixes.push(f);
+            cand.f = f;
+            while (fixes.length > KEEP) {
+              const old = fixes.shift();
+              old.c.remove();
+              old.n.remove();
+              if (old.l) old.l.remove();
+              if (fixes[0] && fixes[0].l) {
+                fixes[0].l.remove();
+                fixes[0].l = null;
+              }
+            }
+          }
+          if (cand && cand.f) {
+            const r = 6 + Math.min(1.8, (now - cand.t0) / 1000) * 20;
+            cand.f.c.setAttribute("r", r.toFixed(1));
+            cand.f.n.setAttribute("x", (cand.f.x + r * 0.72 + 3).toFixed(1));
+            cand.f.n.setAttribute("y", (cand.f.y - r * 0.72 - 3).toFixed(1));
+          }
+          fixes.forEach((f, i) => {
+            const o = (0.25 + (0.75 * (i + 1)) / fixes.length).toFixed(2);
+            f.c.setAttribute("opacity", o);
+            f.n.setAttribute("opacity", o);
+            if (f.l) f.l.setAttribute("opacity", o);
+          });
+          g.setAttribute("transform", `translate(${-window.scrollX} ${-window.scrollY})`);
+          raf = requestAnimationFrame(tick);
+        });
+        stops.push(() => {
+          cancelAnimationFrame(raf);
+          document.removeEventListener("pointermove", onMove);
+          document.removeEventListener("pointerout", onOut);
+          svg.remove();
+        });
+      }
+
+      return () => stops.forEach((s) => s());
+    }
+
+    /* =====================================================================
+       C — one day
+       ===================================================================== */
+    function startC() {
+      // the light at each hour, as [scroll progress, rgb]; ends on the footer's night
+      const KEYS = [
+        [0.0, [207, 219, 230]],
+        [0.16, [233, 239, 241]],
+        [0.34, [248, 230, 140]],
+        [0.55, [243, 180, 108]],
+        [0.72, [218, 118, 92]],
+        [0.86, [76, 60, 110]],
+        [1.0, [18, 15, 36]],
+      ];
+      const START = 6 * 60 + 30; // 06:30
+      const SPAN = 17 * 60; // to 23:30
+      const DARK = [21, 19, 29];
+      const LIGHT = [246, 242, 255];
+
+      const chan = (c) => {
+        c /= 255;
+        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      };
+      const lum = (c) => 0.2126 * chan(c[0]) + 0.7152 * chan(c[1]) + 0.0722 * chan(c[2]);
+      const ratio = (a, b) => {
+        const la = lum(a), lb = lum(b);
+        return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+      };
+      const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+      const hex = (c) => "#" + c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+      const sample = (f) => {
+        for (let i = 1; i < KEYS.length; i++) {
+          if (f <= KEYS[i][0]) {
+            const [f0, c0] = KEYS[i - 1];
+            const [f1, c1] = KEYS[i];
+            return mix(c0, c1, (f - f0) / (f1 - f0));
+          }
+        }
+        return KEYS[KEYS.length - 1][1];
+      };
+      const fmt = (m) => {
+        const h = Math.floor(m / 60) % 24;
+        const mm = Math.floor(m % 60);
+        return `${String(h).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+      };
+
+      const PROPS = ["--bg", "--text", "--text-muted", "--border", "--surface", "--surface-hover"];
+
+      // the clock
+      const layer = document.querySelector(".fx-layer");
+      let clock = null, clockT = null, dot = null;
+      if (layer) {
+        clock = document.createElement("div");
+        clock.className = "fx-clock";
+        clock.innerHTML =
+          '<span class="fx-clock-t">06:30</span><span class="fx-clock-bar"><span class="fx-clock-dot"></span></span>';
+        layer.appendChild(clock);
+        clockT = clock.querySelector(".fx-clock-t");
+        dot = clock.querySelector(".fx-clock-dot");
+      }
+
+      // sample times: each block carries the hour at which the scroll reaches it
+      const SAMPLED =
+        ".intro > p, .signposts, .page > h1, .section-heading, .group-head, .pubs li, .rows li, .page .prose h2, .page > .lead, .list";
+      const stamp = () => {
+        const max = document.documentElement.scrollHeight;
+        document.querySelectorAll(SAMPLED).forEach((el) => {
+          const y = el.getBoundingClientRect().top + window.scrollY;
+          el.setAttribute("data-time", fmt(START + clamp(y / max) * SPAN));
+        });
+      };
+
+      let lastF = -1;
+      const apply = (force) => {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const f = max > 0 ? clamp(window.scrollY / max) : 0;
+        if (!force && Math.abs(f - lastF) < 0.001) return;
+        lastF = f;
+        const bg = sample(f);
+        const darkText = ratio(bg, DARK) >= ratio(bg, LIGHT);
+        const text = darkText ? DARK : LIGHT;
+        let muted = text;
+        for (let t = 0.45; t > 0; t -= 0.05) {
+          const m = mix(text, bg, t);
+          if (ratio(m, bg) >= 4.7) {
+            muted = m;
+            break;
+          }
+        }
+        const s = root.style;
+        s.setProperty("--bg", hex(bg));
+        s.setProperty("--text", hex(text));
+        s.setProperty("--text-muted", hex(muted));
+        s.setProperty("--border", darkText ? "rgba(21,19,29,0.24)" : "rgba(246,242,255,0.26)");
+        s.setProperty("--surface", darkText ? "rgba(255,255,255,0.32)" : "rgba(255,255,255,0.07)");
+        s.setProperty("--surface-hover", darkText ? "rgba(255,255,255,0.5)" : "rgba(255,255,255,0.13)");
+        if (clock) {
+          const m = START + f * SPAN;
+          clockT.textContent = fmt(m);
+          dot.style.left = `${((m / 1440) * 100).toFixed(2)}%`;
+        }
+      };
+
+      let ticking = false;
+      const onScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          apply(false);
+        });
+      };
+      const onResize = () => {
+        stamp();
+        apply(true);
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onResize);
+      stamp();
+      apply(true);
+      // fonts and images change the page height after first paint
+      const late = setTimeout(onResize, 800);
+
+      return () => {
+        clearTimeout(late);
+        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("resize", onResize);
+        PROPS.forEach((p) => root.style.removeProperty(p));
+        document.querySelectorAll("[data-time]").forEach((el) => el.removeAttribute("data-time"));
+        if (clock) clock.remove();
+      };
+    }
+
+    /* =====================================================================
+       D — heart rate
+       ===================================================================== */
+    function startD() {
+      const host = document.querySelector(".ecg");
+      if (!host) return () => {};
+      const canvas = document.createElement("canvas");
+      const readout = document.createElement("div");
+      readout.className = "ecg-bpm";
+      readout.innerHTML = "<b>--</b><span>bpm</span>";
+      host.appendChild(canvas);
+      host.appendChild(readout);
+      const bpmOut = readout.querySelector("b");
+      const ctx = canvas.getContext("2d");
+      const reduced = mqReduced.matches;
+
+      // one beat as a sum of bumps, in seconds from beat onset: P, Q, R, S, T
+      const WAVE = [
+        [0.06, 0.022, 0.12],
+        [0.136, 0.006, -0.1],
+        [0.15, 0.008, 1.0],
+        [0.166, 0.007, -0.26],
+        [0.36, 0.045, 0.27],
+      ];
+      const beat = (t) => WAVE.reduce((v, [c, w, a]) => v + a * Math.exp(-(((t - c) / w) ** 2)), 0);
+
+      const SPEED = 130; // px of strip per second
+      const GAP = 16; // the erase bar ahead of the pen
+      let W = 0, H = 0, dpr = 1, ys = null, pen = 0;
+      let hr = 66, target = 66, beatT = 0;
+
+      const size = () => {
+        const r = host.getBoundingClientRect();
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        W = Math.max(1, Math.round(r.width));
+        H = Math.max(1, Math.round(r.height));
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        ys = new Float32Array(W).fill(NaN);
+        pen = 0;
+      };
+      const yOf = (v) => H * 0.76 - v * H * 0.64;
+
+      const draw = () => {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        ctx.strokeStyle = "#e1261c";
+        ctx.lineWidth = 1.6;
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        let down = false;
+        for (let x = 0; x < W; x++) {
+          const y = ys[x];
+          if (Number.isNaN(y)) {
+            down = false;
+            continue;
+          }
+          if (down) ctx.lineTo(x, y);
+          else ctx.moveTo(x, y);
+          down = true;
+        }
+        ctx.stroke();
+        if (!reduced) {
+          ctx.fillStyle = "#e1261c";
+          ctx.beginPath();
+          ctx.arc(pen, ys[Math.max(0, Math.floor(pen) - 1)] || yOf(0), 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      };
+
+      // advance the pen by dt seconds, writing the trace and clearing ahead of it
+      const advance = (dt) => {
+        const cols = SPEED * dt;
+        const n = Math.max(1, Math.round(cols));
+        const step = dt / n;
+        for (let i = 0; i < n; i++) {
+          beatT += step;
+          const period = 60 / hr;
+          if (beatT >= period) beatT -= period;
+          const x = Math.floor(pen) % W;
+          ys[x] = yOf(beat(beatT));
+          for (let gx = 1; gx <= GAP; gx++) ys[(x + gx) % W] = NaN;
+          pen = (pen + cols / n) % W;
+        }
+      };
+
+      size();
+
+      if (reduced) {
+        // a still strip at rest, no sweep
+        for (let i = 0; i < W; i++) advance(1 / SPEED);
+        draw();
+        bpmOut.textContent = "66";
+        const onResize = () => {
+          size();
+          for (let i = 0; i < W; i++) advance(1 / SPEED);
+          draw();
+        };
+        window.addEventListener("resize", onResize);
+        return () => {
+          window.removeEventListener("resize", onResize);
+          canvas.remove();
+          readout.remove();
+        };
+      }
+
+      let lastY = window.scrollY;
+      let vel = 0;
+      let still = 0;
+      let shown = 0;
+      let raf = null;
+      let last = performance.now();
+      const tick = (now) => {
+        const dt = Math.min(0.1, (now - last) / 1000);
+        last = now;
+        const dy = Math.abs(window.scrollY - lastY);
+        lastY = window.scrollY;
+        const v = dt > 0 ? dy / dt : 0;
+        vel += (v - vel) * (1 - Math.exp(-dt / 0.25));
+        still = dy > 0.5 ? 0 : still + dt;
+        // scrolling raises the rate; stillness brings the deceleration of freezing
+        target = still > 0.9 ? Math.max(50, 58 - (still - 0.9) * 2) : 62 + Math.min(54, vel / 45);
+        hr += (target - hr) * (1 - Math.exp(-dt / (target < hr ? 1.6 : 0.7)));
+        advance(dt);
+        draw();
+        shown += dt;
+        if (shown > 0.25) {
+          shown = 0;
+          bpmOut.textContent = String(Math.round(hr));
+        }
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+      let resizeT = null;
+      const onResize = () => {
+        clearTimeout(resizeT);
+        resizeT = setTimeout(size, 150);
+      };
+      window.addEventListener("resize", onResize);
+
+      return () => {
+        cancelAnimationFrame(raf);
+        window.removeEventListener("resize", onResize);
+        canvas.remove();
+        readout.remove();
+      };
+    }
+
+    /* =====================================================================
+       wiring
+       ===================================================================== */
+    const FX = { a: startA, b: startB, c: startC, d: startD };
+    let active = null;
+
+    const stopActive = () => {
+      if (active) {
+        try {
+          active.stop();
+        } catch (e) {
+          /* a torn-down page may have lost its nodes already */
+        }
+        active = null;
+      }
+    };
+
+    const run = () => {
+      const v = root.getAttribute("data-version");
+      if (active && active.key === v && active.body === document.body) return;
+      stopActive();
+      markYears();
+      const start = FX[v];
+      if (start) active = { key: v, body: document.body, stop: start() || (() => {}) };
+    };
+
+    new MutationObserver(run).observe(root, { attributes: true, attributeFilter: ["data-version"] });
+    document.addEventListener("astro:page-load", run);
+    document.addEventListener("astro:before-swap", stopActive);
+    run();
+  })();
+</script>

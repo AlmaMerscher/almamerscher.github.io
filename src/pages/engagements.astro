@@ -239,7 +239,7 @@ const ordered = (key) =>
   .filters button[aria-pressed="true"] {
     background: var(--marker);
     border-color: var(--marker);
-    color: var(--text);
+    color: var(--on-marker, var(--text));
   }
   .count {
     font-size: 0.78rem;

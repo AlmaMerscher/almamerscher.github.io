@@ -68,6 +68,33 @@ at small sizes and are not free to nudge: `--accent-rust-deep` exists because
 German compound nouns overflow narrow viewports, so German text carries `lang="de"` and
 hyphenates.
 
+### Four versions
+
+`src/styles/versions.css` holds four presentations of the same content, switched by
+`data-version` on `<html>` and chosen with `?v=a|b|c|d`. Each is derived from Alma's
+subject rather than from a style shelf: **A Ties** (ink ground, hairlines running between
+parts), **B Proximity** (paper, blocks a hairline apart, never touching), **C Signal**
+(broadcast: Anton caps, mono readouts, one alert red), **D Measure** (instrument white,
+ruled margin with ticks, tabular numbers).
+
+Rules that hold the set together:
+
+- **State lives in the URL, never in storage.** A link is shareable and nothing is written
+  to the visitor's device, which is also what keeps the no-cookie position intact.
+- **The version is set in an inline `<head>` script before first paint.** Without it the
+  page shows A for a frame and repaints on every navigation.
+- **Each version has its own portrait composite** (`alma-a-640.webp` … `alma-d-640.webp`),
+  flattened onto that version's hero ground, loaded as a CSS background so the browser
+  fetches only the matching one. Change a hero ground and you must regenerate its file,
+  or the photo carries a rectangle of the old colour.
+- **Two heroes are dark (A, C) and two are light (B, D)** on purpose, so the four read
+  apart rather than as four palettes of one layout.
+- Tokens that only exist because a light hero broke a dark assumption: `--foot-text`
+  (the footer stays dark when the hero is light) and `--on-marker` (body colour is light
+  on a dark version and would vanish on the yellow marker).
+
+Fonts are self-hosted through `@fontsource` packages, so nothing is fetched from a CDN.
+
 ### Motion and interaction
 
 Visual language borrows from Ines Montani: a yellow marker highlight (`.hl`), hand-drawn
@@ -94,32 +121,34 @@ state with no animation at all.
 **All colors and fonts are CSS custom properties in `src/styles/global.css`.** Change
 them there and the whole site follows. Never hardcode a hex value in a component.
 
-Type: serif (`--font-serif`) for headings, sans (`--font-sans`) for body. Both are
-system font stacks — see the DSGVO rules below before changing this.
+Type: serif (`--font-serif`) for headings, sans (`--font-sans`) for body.
 
-## DSGVO rules — do not break these
+## Dependencies and assets
 
-This site is operated from Germany. These constraints are legal, not stylistic.
+Alma lifted the two former hard rules on 2026-12-21: dependencies are no longer kept
+near-empty, and external requests are no longer forbidden. Add whatever libraries the
+design genuinely needs.
 
-1. **No external requests. None.** No CDN, no Google Fonts, no remote images, no embedded
-   video or maps, no third-party scripts. Loading Google Fonts remotely has been ruled a
-   GDPR violation in Germany and triggered a wave of warning letters.
-2. **Custom fonts must be self-hosted** — the font file goes in `public/fonts/` and is
-   referenced with `@font-face`. Never a `<link>` to a font CDN.
-3. **No cookies, no localStorage, no tracking.** The site currently sets nothing, which is
-   why it needs no cookie banner. Adding any of these reintroduces that requirement.
-4. **Analytics, if added, must be cookieless and EU-hosted** (GoatCounter, Plausible, or
-   self-hosted Matomo). Never Google Analytics.
-5. **The Impressum must be reachable from every page** (§ 5 DDG). It lives on
+**Still prefer self-hosting fonts and libraries**, not as a rule but because it is free to
+do and keeps a known risk off the table: loading Google Fonts from Google's servers has
+been ruled a GDPR violation in Germany and set off a wave of warning letters. Vendoring a
+file into `public/` costs nothing and avoids that entirely. Ship it from her own domain
+unless there is a real reason not to.
+
+## Legal
+
+1. **No cookies, no tracking.** The site sets nothing, which is why it needs no cookie
+   banner. Adding either reintroduces that requirement. Prefer URL parameters over
+   storage for UI state.
+2. **Analytics, if added, should be cookieless and EU-hosted** (GoatCounter, Plausible,
+   or self-hosted Matomo). Never Google Analytics.
+3. **The Impressum must be reachable from every page** (§ 5 DDG). It lives on
    `contact.astro` under the `#impressum` anchor and the footer links to it. Current law
    is DDG and TDDDG — not TMG or TTDSG. Older templates get this wrong.
 
    Alma decided on 2026-09-22 not to publish a Datenschutzerklärung. She was told that
    GitHub processes visitor IPs in the US and that this triggers the Art. 13 DSGVO duty
    to inform. It is her decision — don't raise it again unless she asks.
-
-Before adding any dependency or embed, ask: does this cause the visitor's browser to
-contact a third-party server? If yes, it does not go in.
 
 ## Content
 
@@ -137,7 +166,6 @@ expand shorteners such as `lnkd.in` to their real destination first.
 
 ## Conventions
 
-- Keep the dependency list near-empty. Astro alone covers what this site needs.
 - Page-specific CSS goes in that page's `<style>` block; anything shared goes in
   `global.css`.
 - Every page sets its own `<title>` via the `title` prop on `Layout`.

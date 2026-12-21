@@ -1,0 +1,345 @@
+/* ===========================================================================
+   Four presentations of the same site. Switched with data-version on <html>.
+
+   Each one is built from Alma's own subject rather than from a style shelf,
+   so none of them is "the dark one" or "the serif one":
+
+     A  Ties       the page is visibly held together; lines run between parts
+     B  Proximity  blocks sit close but never touch — her correction to the
+                   idea that loneliness is about how many people are nearby
+     C  Signal     her work as transmission: newsroom, radio, podcast, panel
+     D  Measure    the empiricist's page: an axis, ticks, tabular numbers
+
+   Only presentation changes here. No content, no markup semantics.
+   =========================================================================== */
+
+/* --------------------------------------------------------------------------
+   A — TIES
+   Deep ink ground (cool near-black, not pure black). One warm signal colour.
+   Hairline rules run between elements so the page reads as a held structure.
+   -------------------------------------------------------------------------- */
+[data-version="a"] {
+  --bg: #080c14;
+  --surface: #0e141f;
+  --surface-hover: #141c2a;
+  --text: #e8edf5;
+  --text-muted: #94a3b8;
+  --border: #1e293b;
+
+  --teal: #0b1220;
+  --teal-deep: #060a11;
+  --on-teal: #e8edf5;
+  --on-teal-muted: #94a3b8;
+  --rule-on-teal: rgba(232, 237, 245, 0.18);
+
+  --accent: #ff8a4c;
+  --accent-deep: #ffa472;
+  --marker: #ff8a4c;
+  --mustard: #ffb86b;
+  --on-marker: #080c14;
+  --on-accent: #080c14;
+  --link-card-bg: #0e141f;
+  --link-card-accent: #ff8a4c;
+
+  --cat-1: #ff8a4c;
+  --cat-2: #ffb86b;
+  --cat-3: #ff7a7a;
+  --cat-4: #6ee7d0;
+
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-display: "Inter Variable", system-ui, sans-serif;
+}
+[data-version="a"] h1,
+[data-version="a"] h2,
+[data-version="a"] .hero h1 {
+  letter-spacing: -0.03em;
+}
+/* the ties: a hairline dropping into each section head */
+[data-version="a"] .section-heading,
+[data-version="a"] .group-head {
+  position: relative;
+  border-left: 1px solid var(--accent);
+  padding-left: 1rem;
+  border-top: 0;
+}
+[data-version="a"] .section-heading::before,
+[data-version="a"] .group-head::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -2.5rem;
+  width: 1px;
+  height: 2.5rem;
+  background: linear-gradient(to bottom, transparent, var(--accent));
+}
+[data-version="a"] .signpost,
+[data-version="a"] .connect-card,
+[data-version="a"] .field-frame {
+  border-radius: 2px;
+}
+[data-version="a"] .site-nav {
+  border-bottom: 1px solid var(--border);
+}
+
+/* --------------------------------------------------------------------------
+   B — PROXIMITY
+   Warm stone paper. Blocks pushed almost into each other and held apart by a
+   hairline: near, not joined. Huge display type, very tight leading.
+   -------------------------------------------------------------------------- */
+[data-version="b"] {
+  --bg: #efe9df;
+  --surface: #e7e0d4;
+  --surface-hover: #ded5c6;
+  --text: #16150f;
+  --text-muted: #5f5a4e;
+  --border: #c9c0ae;
+
+  /* B's hero is paper, not ink: two of the four heroes are light so the set reads apart */
+  --teal: #efe9df;
+  --teal-deep: #16150f;
+  --on-teal: #16150f;
+  --on-teal-muted: #5f5a4e;
+  --rule-on-teal: rgba(22, 21, 15, 0.22);
+  --foot-text: #b4ad9d;
+
+  --accent: #1f4ed8;
+  --accent-deep: #1b40b0;
+  --marker: #c9d4f5;
+  --on-marker: #16150f;
+  --mustard: #1b40b0;
+  --on-accent: #efe9df;
+  --link-card-bg: #e7e0d4;
+  --link-card-accent: #1b40b0;
+
+  --cat-1: #1b40b0;
+  --cat-2: #6b5d14;
+  --cat-3: #9c3633;
+  --cat-4: #2a615a;
+
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", Georgia, serif;
+  --font-display: "Fraunces Variable", Georgia, serif;
+}
+[data-version="b"] .hero h1 {
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  font-weight: 700;
+}
+[data-version="b"] h1,
+[data-version="b"] h2,
+[data-version="b"] h3 {
+  letter-spacing: -0.03em;
+}
+/* near, not joined: 1px gaps instead of gutters */
+[data-version="b"] .signposts,
+[data-version="b"] .connect,
+[data-version="b"] .grid {
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+[data-version="b"] .signpost,
+[data-version="b"] .connect-card {
+  border-radius: 0;
+  border: 0;
+  background: var(--bg);
+  padding: 1.6rem 1.4rem;
+}
+[data-version="b"] .rows li + li {
+  border-top: 1px solid var(--border);
+}
+[data-version="b"] .field-frame {
+  border-radius: 0;
+}
+
+/* --------------------------------------------------------------------------
+   C — SIGNAL
+   Her work as broadcast. Cool newsprint ground, mono readouts, one alert hue,
+   crisp technical corners. Labels tracked out like a station ident.
+   -------------------------------------------------------------------------- */
+[data-version="c"] {
+  --bg: #e6e7e4;
+  --surface: #f2f3f0;
+  --surface-hover: #dcdeda;
+  --text: #121311;
+  --text-muted: #55584f;
+  --border: #bfc2bb;
+
+  --teal: #121311;
+  --teal-deep: #0a0b09;
+  --on-teal: #f2f3f0;
+  --on-teal-muted: #a8aca1;
+  --rule-on-teal: rgba(242, 243, 240, 0.22);
+
+  --accent: #d6232c;
+  --accent-deep: #a81a22;
+  --marker: #f2c744;
+  --mustard: #8a6a0c;
+  --on-marker: #121311;
+  --on-accent: #f2f3f0;
+  --link-card-bg: #f2f3f0;
+  --link-card-accent: #a81a22;
+
+  --cat-1: #a81a22;
+  --cat-2: #6b5d14;
+  --cat-3: #2f4f8a;
+  --cat-4: #2a615a;
+
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-serif: "Anton", Impact, sans-serif;
+  --font-display: "Anton", Impact, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+[data-version="c"] .hero h1,
+[data-version="c"] h1,
+[data-version="c"] h2 {
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  font-weight: 400;
+}
+[data-version="c"] .hero h1 {
+  line-height: 0.92;
+}
+/* every label becomes a station ident */
+[data-version="c"] .eyebrow,
+[data-version="c"] .role,
+[data-version="c"] .chip,
+[data-version="c"] .status,
+[data-version="c"] .date,
+[data-version="c"] .outlet,
+[data-version="c"] .year,
+[data-version="c"] .kind,
+[data-version="c"] .count,
+[data-version="c"] .filters button,
+[data-version="c"] .field-controls button {
+  font-family: var(--font-mono);
+  letter-spacing: 0.16em;
+  font-weight: 500;
+}
+[data-version="c"] .venue,
+[data-version="c"] .meta,
+[data-version="c"] .authors {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: -0.01em;
+}
+[data-version="c"] .signpost,
+[data-version="c"] .connect-card,
+[data-version="c"] .field-frame,
+[data-version="c"] .filters button,
+[data-version="c"] .field-controls button {
+  border-radius: 3px;
+}
+[data-version="c"] .group-head,
+[data-version="c"] .section-heading {
+  border-top: 2px solid var(--text);
+  padding-top: 0.7rem;
+}
+
+/* --------------------------------------------------------------------------
+   D — MEASURE
+   The empiricist's page. Instrument white, a ruled left margin with ticks,
+   one measurement red, tabular numbers everywhere a number appears.
+   -------------------------------------------------------------------------- */
+[data-version="d"] {
+  --bg: #fbfbfa;
+  --surface: #ffffff;
+  --surface-hover: #f1f2f0;
+  --text: #15171a;
+  --text-muted: #5a6068;
+  --border: #d8dbd8;
+
+  /* D's hero is instrument white, matching alma-d-*.webp; the footer stays dark */
+  --teal: #fbfbfa;
+  --teal-deep: #15171a;
+  --on-teal: #15171a;
+  --on-teal-muted: #5a6068;
+  --rule-on-teal: rgba(21, 23, 26, 0.2);
+  --foot-text: #a2a8ad;
+
+  --accent: #c0392b;
+  --accent-deep: #96291e;
+  --marker: #ffe08a;
+  --mustard: #7a6410;
+  --on-marker: #15171a;
+  --on-accent: #ffffff;
+  --link-card-bg: #ffffff;
+  --link-card-accent: #96291e;
+
+  --cat-1: #96291e;
+  --cat-2: #6b5d14;
+  --cat-3: #2f4f8a;
+  --cat-4: #2a615a;
+
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-serif: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+[data-version="d"] h1,
+[data-version="d"] h2,
+[data-version="d"] h3,
+[data-version="d"] .hero h1 {
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+[data-version="d"] .year,
+[data-version="d"] .date,
+[data-version="d"] .count,
+[data-version="d"] .tally-n {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+/* ruled margin with ticks, like an instrument scale */
+[data-version="d"] .pubs li,
+[data-version="d"] .wip li,
+[data-version="d"] .rows li {
+  position: relative;
+}
+[data-version="d"] .pubs li::before,
+[data-version="d"] .wip li::before {
+  content: "";
+  position: absolute;
+  left: -0.9rem;
+  top: 0.55rem;
+  width: 0.5rem;
+  height: 1px;
+  background: var(--accent);
+}
+[data-version="d"] .pubs,
+[data-version="d"] .wip {
+  border-left: 1px solid var(--border);
+  padding-left: 0.9rem;
+}
+[data-version="d"] .wip li {
+  border-left: 0;
+  padding-left: 0;
+}
+[data-version="d"] .signpost,
+[data-version="d"] .connect-card,
+[data-version="d"] .field-frame {
+  border-radius: 4px;
+}
+
+/* --------------------------------------------------------------------------
+   Motion character, per version. Scroll reveals read these.
+   -------------------------------------------------------------------------- */
+[data-version="a"] { --reveal-shift: 10px; --reveal-dur: 700ms; --reveal-ease: cubic-bezier(0.16, 1, 0.3, 1); }
+[data-version="b"] { --reveal-shift: 26px; --reveal-dur: 900ms; --reveal-ease: cubic-bezier(0.22, 1, 0.36, 1); }
+[data-version="c"] { --reveal-shift: 0px;  --reveal-dur: 260ms; --reveal-ease: cubic-bezier(0.65, 0, 0.35, 1); }
+[data-version="d"] { --reveal-shift: 6px;  --reveal-dur: 520ms; --reveal-ease: cubic-bezier(0.2, 0.7, 0.1, 1); }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    transform: translateY(var(--reveal-shift, 14px));
+    transition:
+      opacity var(--reveal-dur, 620ms) var(--reveal-ease, cubic-bezier(0.22, 0.61, 0.36, 1)),
+      transform var(--reveal-dur, 620ms) var(--reveal-ease, cubic-bezier(0.22, 0.61, 0.36, 1));
+  }
+  /* C does not drift: a broadcast cuts, it does not slide */
+  [data-version="c"] [data-reveal] {
+    transform: none;
+  }
+}

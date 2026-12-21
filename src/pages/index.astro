@@ -11,18 +11,11 @@ const roleWords = "Social Psychology Researcher & Speaker".split(" ");
   description="Psychologist at LMU Munich researching loneliness, social cohesion, and how they relate to political attitudes and behavior."
 >
   <section class="hero">
-    {/* pre-composited onto --teal so the cutout's anti-aliased edge blends exactly into
-        the hero ground. If --teal changes, regenerate this file. */}
-    <img
-      class="hero-figure"
-      src="/images/alma-portrait-teal-640.webp"
-      srcset="/images/alma-portrait-teal-320.webp 320w, /images/alma-portrait-teal-640.webp 640w"
-      sizes="(max-width: 1000px) 260px, 460px"
-      width="640"
-      height="802"
-      alt="Alma-Sophia Merscher"
-      fetchpriority="high"
-    />
+    {/* One composite per version, each flattened onto that version's hero ground, because
+        the cutout's anti-aliased edge haloes when the browser composites it over a colour
+        it was not cut against. A CSS background rather than <img> so the browser fetches
+        only the matching one instead of all four. */}
+    <div class="hero-figure" role="img" aria-label="Alma-Sophia Merscher"></div>
 
     <div class="hero-inner">
       <h1>
@@ -49,7 +42,7 @@ const roleWords = "Social Psychology Researcher & Speaker".split(" ");
     <p class="lead" data-reveal>Welcome, and thank you for stopping by.</p>
     <p data-reveal style="--reveal-delay:80ms">
       I'm a psychologist, affiliated with the International Stone Center for Inequality
-      Research at LMU Munich. Most of my work is about
+      Research at LMU Munich. Most of my work is about{" "}
       <span class="hl">loneliness and social cohesion</span>. I am interested in what pulls
       people apart, what holds them together, and how this shapes the way we think and act
       politically. In a second strand, I look at how stigma and loneliness feed into one
@@ -131,10 +124,11 @@ const roleWords = "Social Psychology Researcher & Speaker".split(" ");
     left: 0;
     bottom: 0;
     height: 100%;
-    width: auto;
+    aspect-ratio: 640 / 802;
     max-width: 52%;
-    object-fit: contain;
-    object-position: bottom left;
+    background-repeat: no-repeat;
+    background-position: bottom left;
+    background-size: contain;
     pointer-events: none;
     user-select: none;
   }
@@ -199,6 +193,34 @@ const roleWords = "Social Psychology Researcher & Speaker".split(" ");
     }
     .scroll-cue:hover {
       transform: none;
+    }
+  }
+
+  /* Only the matching rule's URL is ever requested. */
+  :global([data-version="a"]) .hero-figure {
+    background-image: image-set(url("/images/alma-a-640.webp") 1x, url("/images/alma-a-640.webp") 2x);
+  }
+  :global([data-version="b"]) .hero-figure {
+    background-image: image-set(url("/images/alma-b-640.webp") 1x, url("/images/alma-b-640.webp") 2x);
+  }
+  :global([data-version="c"]) .hero-figure {
+    background-image: image-set(url("/images/alma-c-640.webp") 1x, url("/images/alma-c-640.webp") 2x);
+  }
+  :global([data-version="d"]) .hero-figure {
+    background-image: image-set(url("/images/alma-d-640.webp") 1x, url("/images/alma-d-640.webp") 2x);
+  }
+  @media (max-width: 1000px) {
+    :global([data-version="a"]) .hero-figure {
+      background-image: url("/images/alma-a-320.webp");
+    }
+    :global([data-version="b"]) .hero-figure {
+      background-image: url("/images/alma-b-320.webp");
+    }
+    :global([data-version="c"]) .hero-figure {
+      background-image: url("/images/alma-c-320.webp");
+    }
+    :global([data-version="d"]) .hero-figure {
+      background-image: url("/images/alma-d-320.webp");
     }
   }
 

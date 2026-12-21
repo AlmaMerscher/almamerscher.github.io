@@ -1,5 +1,12 @@
 ---
+import "@fontsource-variable/inter";
+import "@fontsource-variable/fraunces";
+import "@fontsource-variable/jetbrains-mono";
+import "@fontsource/instrument-serif";
+import "@fontsource/anton";
 import "../styles/global.css";
+import "../styles/versions.css";
+import VersionSwitch from "../components/VersionSwitch.astro";
 
 interface Props {
   title: string;
@@ -53,10 +60,20 @@ const personSchema = {
 };
 ---
 
-<html lang="en">
+<html lang="en" data-version="a">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
+    {/* Set the version before anything paints, or the page shows version A for a
+        frame and then repaints — a visible flash on every navigation. */}
+    <script is:inline>
+      (() => {
+        const v = new URLSearchParams(location.search).get("v");
+        if (["a", "b", "c", "d"].includes(v)) {
+          document.documentElement.setAttribute("data-version", v);
+        }
+      })();
+    </script>
     <meta name="description" content={description} />
     <!-- Google Search Console ownership proof. Public by design, not a secret.
          Leave it in place: removing it un-verifies the property. -->
@@ -101,6 +118,8 @@ const personSchema = {
     </noscript>
   </head>
   <body>
+    <VersionSwitch />
+
     <header class="site-nav">
       <div class="wrap nav-inner">
         <a href="/" class="brand">Alma-Sophia Merscher</a>
@@ -179,7 +198,8 @@ const personSchema = {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 1.1rem 1.5rem;
+        /* left room for the fixed version switch so it never covers the site name */
+        padding: 1.1rem 1.5rem 1.1rem 9rem;
         font-size: 0.85rem;
         flex-wrap: wrap;
         gap: 0.75rem;
@@ -203,7 +223,7 @@ const personSchema = {
       /* teal band, so the identity colour closes the page as well as opening it */
       .site-foot {
         background: var(--teal-deep);
-        color: var(--on-teal-muted);
+        color: var(--foot-text, var(--on-teal-muted));
         margin-top: 4rem;
       }
       .foot-inner {
@@ -212,7 +232,7 @@ const personSchema = {
         align-items: center;
         padding: 2rem 1.5rem;
         font-size: 0.8rem;
-        color: var(--on-teal-muted);
+        color: var(--foot-text, var(--on-teal-muted));
         flex-wrap: wrap;
         gap: 0.75rem;
       }
@@ -223,12 +243,18 @@ const personSchema = {
       }
       .foot-links a {
         text-decoration: none;
-        color: var(--on-teal-muted);
+        color: var(--foot-text, var(--on-teal-muted));
       }
       /* mustard, not burnt orange: orange on teal is 3.10:1, below the 4.5
          needed for links this size */
       .foot-links a:hover {
         color: var(--mustard);
+      }
+      /* the switch moves to the bottom on phones, so the nav takes its space back */
+      @media (max-width: 760px) {
+        .nav-inner {
+          padding-left: 1.5rem;
+        }
       }
     </style>
   </body>

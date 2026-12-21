@@ -1,0 +1,181 @@
+/* ===========================================================================
+   Transitions.
+
+   Two things move here that did not before: the page when you navigate, and
+   the whole site when you switch version. Both run through the View
+   Transition API, so the browser cross-fades real snapshots rather than us
+   animating a copy of the page.
+
+   Each version transitions in its own character, because a broadcast cuts and
+   a paper layout slides — the motion is part of the version, not a coat of
+   polish applied to all four.
+   =========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 520ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    animation-fill-mode: both;
+    mix-blend-mode: normal;
+  }
+
+  /* ---- default: a settled cross-fade ---------------------------------- */
+  ::view-transition-old(root) {
+    animation-name: vt-out;
+  }
+  ::view-transition-new(root) {
+    animation-name: vt-in;
+  }
+  @keyframes vt-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes vt-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* ---- A — Ties: the new page is drawn in from the binding edge -------- */
+  [data-version="a"]::view-transition-new(root) {
+    animation-name: vt-a-in;
+    animation-duration: 620ms;
+  }
+  [data-version="a"]::view-transition-old(root) {
+    animation-name: vt-a-out;
+    animation-duration: 420ms;
+  }
+  @keyframes vt-a-in {
+    from {
+      opacity: 0;
+      clip-path: inset(0 0 0 100%);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes vt-a-out {
+    to {
+      opacity: 0;
+      transform: scale(0.994);
+    }
+  }
+
+  /* ---- B — Proximity: the two pages pass close without touching -------- */
+  [data-version="b"]::view-transition-old(root) {
+    animation-name: vt-b-out;
+    animation-duration: 620ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-version="b"]::view-transition-new(root) {
+    animation-name: vt-b-in;
+    animation-duration: 760ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes vt-b-out {
+    to {
+      opacity: 0;
+      transform: translateY(-2.5%);
+    }
+  }
+  @keyframes vt-b-in {
+    from {
+      opacity: 0;
+      transform: translateY(3.5%);
+    }
+  }
+
+  /* ---- C — Signal: a hard cut with a single sweep, no drift ------------ */
+  [data-version="c"]::view-transition-old(root) {
+    animation-name: vt-c-out;
+    animation-duration: 180ms;
+    animation-timing-function: steps(2, end);
+  }
+  [data-version="c"]::view-transition-new(root) {
+    animation-name: vt-c-in;
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  @keyframes vt-c-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes vt-c-in {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  /* ---- D — Measure: a calibrated wipe, even speed, no overshoot -------- */
+  [data-version="d"]::view-transition-old(root) {
+    animation-name: vt-d-out;
+    animation-duration: 300ms;
+    animation-timing-function: linear;
+  }
+  [data-version="d"]::view-transition-new(root) {
+    animation-name: vt-d-in;
+    animation-duration: 520ms;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.1, 1);
+  }
+  @keyframes vt-d-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes vt-d-in {
+    from {
+      opacity: 0;
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  /* ---- switching version: longer, and the same for all four, because the
+          page it starts from and the one it lands on disagree about style -- */
+  html[data-vswitch]::view-transition-old(root) {
+    animation: vt-swap-out 420ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+  html[data-vswitch]::view-transition-new(root) {
+    animation: vt-swap-in 680ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes vt-swap-out {
+    to {
+      opacity: 0;
+      filter: saturate(0.4);
+    }
+  }
+  @keyframes vt-swap-in {
+    from {
+      opacity: 0;
+      clip-path: circle(0% at 2.2rem 1.8rem);
+    }
+    to {
+      opacity: 1;
+      clip-path: circle(150% at 2.2rem 1.8rem);
+    }
+  }
+
+  /* the portrait is the one element that should travel rather than cross-fade */
+  .hero-figure {
+    view-transition-name: portrait;
+  }
+  ::view-transition-group(portrait) {
+    animation-duration: 620ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+/* The switch itself stays put while everything behind it changes. */
+.vswitch {
+  view-transition-name: vswitch;
+}

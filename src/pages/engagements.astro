@@ -176,7 +176,12 @@ const ordered = (key) =>
 </Layout>
 
 <script is:inline>
-  (() => {
+  // Named and re-run on navigation: the view-transition router replaces this markup,
+  // and an IIFE would leave the second visit with dead filter buttons.
+  function initFilters() {
+    const bar = document.querySelector(".filters");
+    if (!bar || bar.dataset.ready === "1") return;
+    bar.dataset.ready = "1";
     const btns = [...document.querySelectorAll(".filters button")];
     const groups = [...document.querySelectorAll(".group[data-group]")];
     const count = document.querySelector("[data-count]");
@@ -198,7 +203,10 @@ const ordered = (key) =>
 
     btns.forEach((b) => b.addEventListener("click", () => apply(b.dataset.filter)));
     apply("all");
-  })();
+  }
+
+  initFilters();
+  document.addEventListener("astro:page-load", initFilters);
 </script>
 
 <style>

@@ -22,37 +22,52 @@ const versions = [
 </div>
 
 <script is:inline>
+  // Bound once on the document, not per button, so the view-transition router can
+  // replace the markup as often as it likes without stacking duplicate handlers.
   (() => {
+    if (window.__vswitchReady) return;
+    window.__vswitchReady = true;
+
     const KEYS = ["a", "b", "c", "d"];
     const root = document.documentElement;
+    const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const read = () => {
+    const current = () => {
       const p = new URLSearchParams(location.search).get("v");
       return KEYS.includes(p) ? p : "a";
     };
 
     const paint = (k) => {
       root.setAttribute("data-version", k);
-      document.querySelectorAll(".vswitch button").forEach((b) =>
-        b.setAttribute("aria-pressed", String(b.dataset.v === k))
-      );
+      document
+        .querySelectorAll(".vswitch button")
+        .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === k)));
     };
 
-    // set before first paint happens below; also runs if the script loads late
-    paint(read());
+    const swap = (k) => {
+      const url = new URL(location.href);
+      url.searchParams.set("v", k);
+      history.replaceState(null, "", url);
 
-    document.querySelectorAll(".vswitch button").forEach((b) => {
-      b.addEventListener("click", () => {
-        const k = b.dataset.v;
-        const url = new URL(location.href);
-        url.searchParams.set("v", k);
-        history.replaceState(null, "", url);
+      // The whole page changes colour, type and spacing at once, so let the browser
+      // cross-fade real snapshots instead of repainting in place. data-vswitch marks
+      // this as a version swap so it gets its own animation, not the page one.
+      if (reduced() || !document.startViewTransition) {
         paint(k);
-      });
-    });
+        return;
+      }
+      root.setAttribute("data-vswitch", "");
+      const t = document.startViewTransition(() => paint(k));
+      t.finished.finally(() => root.removeAttribute("data-vswitch"));
+    };
 
-    // keep the version when moving between pages
     document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".vswitch button");
+      if (btn) {
+        swap(btn.dataset.v);
+        return;
+      }
+      // carry the version across internal links
       const a = e.target.closest("a[href]");
       if (!a) return;
       const href = a.getAttribute("href");
@@ -64,9 +79,13 @@ const versions = [
         return;
       }
       if (u.origin !== location.origin) return;
-      u.searchParams.set("v", root.getAttribute("data-version") || "a");
+      u.searchParams.set("v", current());
       a.setAttribute("href", u.pathname + u.search + u.hash);
     });
+
+    const sync = () => paint(current());
+    sync();
+    document.addEventListener("astro:page-load", sync);
   })();
 </script>
 

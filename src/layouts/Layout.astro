@@ -4,8 +4,10 @@ import "@fontsource-variable/fraunces";
 import "@fontsource-variable/jetbrains-mono";
 import "@fontsource/instrument-serif";
 import "@fontsource/anton";
+import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import "../styles/versions.css";
+import "../styles/transitions.css";
 import VersionSwitch from "../components/VersionSwitch.astro";
 
 interface Props {
@@ -94,6 +96,8 @@ const personSchema = {
     <meta property="og:locale:alternate" content="de_DE" />
     <meta name="twitter:card" content="summary" />
 
+    <ClientRouter />
+
     <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
 
     {/* Without this, a visitor with JS off never gets the .is-in class and every
@@ -140,9 +144,12 @@ const personSchema = {
     {/* Scroll reveals. Progressive enhancement: without JS, or with reduced motion,
         [data-reveal] has no transition and the content is simply there. */}
     <script is:inline>
-      (() => {
+      // Re-run on every client-side navigation: with the view-transition router an
+      // inline script fires once, so without this the second page has dead reveals.
+      function initReveals() {
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const items = document.querySelectorAll("[data-reveal]");
+        const items = document.querySelectorAll("[data-reveal]:not(.is-in)");
+        if (!items.length) return;
         if (reduced || !("IntersectionObserver" in window)) {
           items.forEach((el) => el.classList.add("is-in"));
           return;
@@ -170,7 +177,22 @@ const personSchema = {
           { rootMargin: "0px 0px -8% 0px", threshold: 0.12 }
         );
         items.forEach((el) => io.observe(el));
-      })();
+      }
+
+      // The version lives on <html>, which the router rewrites from the server HTML on
+      // every swap. Re-apply it in astro:after-swap, which runs before the new page
+      // paints, or each navigation would flash back to version A.
+      function applyVersion() {
+        const v = new URLSearchParams(location.search).get("v");
+        document.documentElement.setAttribute(
+          "data-version",
+          ["a", "b", "c", "d"].includes(v) ? v : "a"
+        );
+      }
+
+      initReveals();
+      document.addEventListener("astro:after-swap", applyVersion);
+      document.addEventListener("astro:page-load", initReveals);
     </script>
 
     <footer class="site-foot">

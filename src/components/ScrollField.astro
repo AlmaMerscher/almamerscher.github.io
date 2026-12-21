@@ -1,0 +1,285 @@
+---
+// The scroll moment: a pinned stage where scrolling pulls a group apart and the ties
+// between them break, one at a time, with a live count. It performs Alma's own line —
+// what pulls people apart, what holds them together — rather than decorating around it.
+//
+// Scroll-driven motion is arithmetic on scroll progress, never a timed animation, so
+// nothing here has a CSS transition on a property the loop writes.
+---
+
+<section class="stage" data-stage aria-labelledby="stage-h">
+  <div class="stage-inner">
+    <div class="stage-copy">
+      <p class="stage-eyebrow" data-beat-label>Together</p>
+      <h2 id="stage-h" class="stage-h">
+        What pulls people apart,<br />what holds them together
+      </h2>
+      <p class="stage-read">
+        <span data-ties>22</span><span class="of"> of 22 ties</span>
+      </p>
+    </div>
+
+    <svg
+      class="stage-svg"
+      viewBox="0 0 620 420"
+      role="img"
+      aria-labelledby="stage-t stage-d"
+      preserveAspectRatio="xMidYMid meet"
+    >
+      <title id="stage-t">Twelve people, their ties breaking as the page scrolls</title>
+      <desc id="stage-d">
+        Twelve dots stand for people. Scrolling moves them apart and removes the lines
+        between them, leaving two ties at the end.
+      </desc>
+      <g data-links stroke-linecap="round" fill="none"></g>
+      <g data-nodes></g>
+    </svg>
+  </div>
+</section>
+
+<figure class="field-caption">
+  <figcaption>
+    The same twelve people, connected and apart. Loneliness can be about a lack of social
+    ties. But more strongly, it is about the perceived quality of the bonds between them.
+  </figcaption>
+</figure>
+
+<script is:inline>
+  function initScrollField() {
+    const stage = document.querySelector("[data-stage]");
+    if (!stage || stage.dataset.ready === "1") return;
+    stage.dataset.ready = "1";
+
+    const NS = "http://www.w3.org/2000/svg";
+    const linkG = stage.querySelector("[data-links]");
+    const nodeG = stage.querySelector("[data-nodes]");
+    const tieOut = stage.querySelector("[data-ties]");
+    const label = stage.querySelector("[data-beat-label]");
+
+    // [nearX, nearY, farX, farY] — placed by eye so both ends read as a composition
+    const N = [
+      [310, 210, 310, 206], [248, 172, 118, 52],  [372, 172, 502, 48],
+      [240, 254, 96, 316],  [380, 254, 524, 320], [310, 140, 310, 22],
+      [310, 284, 312, 392], [206, 210, 30, 206],  [414, 210, 590, 206],
+      [264, 210, 150, 250], [356, 210, 470, 160], [310, 176, 232, 40],
+    ];
+    const PAIRS = [
+      [0,1],[0,2],[0,3],[0,4],[0,5],[0,6],[0,7],[0,8],[0,9],[0,10],[0,11],
+      [1,5],[2,5],[3,7],[4,8],[1,9],[2,10],[5,11],[9,7],[10,8],[3,6],
+    ];
+    const KEEP = [[0,9],[3,6]]; // two ties survive — the point of her caption
+    const survives = (p) => KEEP.some(([a,b]) => (a===p[0]&&b===p[1])||(a===p[1]&&b===p[0]));
+
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const circles = N.map((n, i) => {
+      const c = document.createElementNS(NS, "circle");
+      c.setAttribute("r", i === 0 ? 11 : 8);
+      c.setAttribute("class", i === 0 ? "n n-self" : "n");
+      nodeG.appendChild(c);
+      return c;
+    });
+    const lines = PAIRS.map(() => {
+      const l = document.createElementNS(NS, "line");
+      l.setAttribute("stroke-width", "1.6");
+      l.setAttribute("class", "lk");
+      linkG.appendChild(l);
+      return l;
+    });
+
+    // each tie breaks at its own point in the scroll, so they snap one by one
+    const breakAt = PAIRS.map((p, i) => (survives(p) ? 2 : 0.18 + (i / PAIRS.length) * 0.62));
+
+    const clamp = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+    const smooth = (t) => t * t * (3 - 2 * t);
+
+    let progress = 0;
+    let raf = null;
+
+    const render = () => {
+      const k = smooth(clamp((progress - 0.08) / 0.78));
+      const pts = N.map(([ax, ay, bx, by]) => [ax + (bx - ax) * k, ay + (by - ay) * k]);
+
+      circles.forEach((c, i) => {
+        c.setAttribute("cx", pts[i][0].toFixed(1));
+        c.setAttribute("cy", pts[i][1].toFixed(1));
+      });
+
+      let alive = 0;
+      lines.forEach((l, i) => {
+        const [a, b] = PAIRS[i];
+        l.setAttribute("x1", pts[a][0].toFixed(1));
+        l.setAttribute("y1", pts[a][1].toFixed(1));
+        l.setAttribute("x2", pts[b][0].toFixed(1));
+        l.setAttribute("y2", pts[b][1].toFixed(1));
+        // a tie fades over a short window around its own break point
+        const o = clamp((breakAt[i] - progress) / 0.06);
+        if (o > 0.5) alive++;
+        l.setAttribute("stroke-opacity", (o * 0.9).toFixed(3));
+      });
+
+      if (tieOut.textContent !== String(alive)) tieOut.textContent = alive;
+      const beat = progress < 0.2 ? "Together" : progress < 0.8 ? "Pulling apart" : "Apart";
+      if (label.textContent !== beat) label.textContent = beat;
+    };
+
+    const readProgress = () => {
+      const r = stage.getBoundingClientRect();
+      const travel = r.height - window.innerHeight;
+      progress = travel <= 0 ? 0 : clamp(-r.top / travel);
+    };
+
+    if (reduced) {
+      // no pinning drama: show the state the section is about and stop
+      progress = 0;
+      render();
+      return;
+    }
+
+    const loop = () => {
+      readProgress();
+      render();
+      raf = requestAnimationFrame(loop);
+    };
+
+    const start = () => {
+      if (raf === null) raf = requestAnimationFrame(loop);
+    };
+    const stop = () => {
+      if (raf !== null) {
+        cancelAnimationFrame(raf);
+        raf = null;
+      }
+    };
+
+    readProgress();
+    render();
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(
+        (es) => es.forEach((e) => (e.isIntersecting ? start() : stop())),
+        { rootMargin: "120px" }
+      ).observe(stage);
+    } else {
+      start();
+    }
+
+    document.addEventListener("astro:before-swap", stop, { once: true });
+  }
+
+  initScrollField();
+  document.addEventListener("astro:page-load", initScrollField);
+</script>
+
+<style>
+  /* svh, not vh: a mobile browser bar resizing mid-scroll would otherwise change the
+     stage height and make the progress jump. */
+  .stage {
+    position: relative;
+    height: 420svh;
+    margin: 4rem 0 0;
+  }
+  .stage-inner {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: 2rem;
+    padding: 0 1.5rem;
+    max-width: var(--content-width);
+    margin: 0 auto;
+  }
+  .stage-copy {
+    align-self: center;
+  }
+  .stage-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-deep);
+    margin: 0 0 0.9rem;
+  }
+  .stage-h {
+    font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+    line-height: 1.08;
+    margin: 0 0 1.2rem;
+  }
+  .stage-read {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin: 0;
+  }
+  .stage-read [data-ties] {
+    font-size: 1.6rem;
+    color: var(--text);
+    font-weight: 700;
+  }
+  .of {
+    letter-spacing: 0.04em;
+  }
+
+  .stage-svg {
+    width: 100%;
+    height: auto;
+    max-height: 72svh;
+  }
+  /* :global, because the circles and lines are created in JS and never receive
+     Astro's scoping attribute — scoped rules miss them and they fall back to SVG
+     black, which disappears on the dark versions.
+     --text, not --teal-deep: --text is readable on --bg in every version by
+     definition, while --teal-deep is darker than the ground in A and C. */
+  .stage-svg :global(.n) {
+    fill: var(--text);
+  }
+  .stage-svg :global(.n-self) {
+    fill: var(--marker);
+    stroke: var(--accent);
+    stroke-width: 2.5;
+  }
+  .stage-svg :global(.lk) {
+    stroke: var(--accent);
+  }
+
+  .field-caption {
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    max-width: var(--content-width);
+  }
+  .field-caption figcaption {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    max-width: 54ch;
+  }
+
+  @media (max-width: 760px) {
+    .stage {
+      height: 360svh;
+    }
+    .stage-inner {
+      grid-template-columns: 1fr;
+      align-content: center;
+      gap: 1.2rem;
+    }
+    .stage-svg {
+      max-height: 46svh;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stage {
+      height: auto;
+      margin-top: 3rem;
+    }
+    .stage-inner {
+      position: static;
+      height: auto;
+      padding: 0 1.5rem;
+    }
+  }
+</style>

@@ -78,6 +78,27 @@ const personSchema = {
     <meta name="twitter:card" content="summary" />
 
     <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+
+    {/* Without this, a visitor with JS off never gets the .is-in class and every
+        [data-reveal] block stays at opacity 0 — the page would look empty. */}
+    <noscript>
+      <style>
+        [data-reveal] {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+        .word {
+          opacity: 1 !important;
+          transform: none !important;
+          animation: none !important;
+        }
+        .draw-on path,
+        .draw-on line,
+        .draw-on polyline {
+          stroke-dashoffset: 0 !important;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <header class="site-nav">
@@ -96,6 +117,42 @@ const personSchema = {
     <main>
       <slot />
     </main>
+
+    {/* Scroll reveals. Progressive enhancement: without JS, or with reduced motion,
+        [data-reveal] has no transition and the content is simply there. */}
+    <script is:inline>
+      (() => {
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const items = document.querySelectorAll("[data-reveal]");
+        if (reduced || !("IntersectionObserver" in window)) {
+          items.forEach((el) => el.classList.add("is-in"));
+          return;
+        }
+        // measure each stroke so it can draw itself on at its true length
+        document.querySelectorAll(".draw-on").forEach((svg) => {
+          svg.querySelectorAll("path, line, polyline").forEach((p) => {
+            if (typeof p.getTotalLength === "function") {
+              p.style.setProperty("--len", Math.ceil(p.getTotalLength()));
+            }
+          });
+        });
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              // `top < 0` matters: an anchor jump (the hero's own scroll cue) can carry an
+              // element from below the viewport to above it between ticks, so it would
+              // never report as intersecting and would stay invisible.
+              if (e.isIntersecting || e.boundingClientRect.top < 0) {
+                e.target.classList.add("is-in");
+                io.unobserve(e.target);
+              }
+            });
+          },
+          { rootMargin: "0px 0px -8% 0px", threshold: 0.12 }
+        );
+        items.forEach((el) => io.observe(el));
+      })();
+    </script>
 
     <footer class="site-foot">
       <div class="wrap foot-inner">

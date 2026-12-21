@@ -1,5 +1,9 @@
 ---
 import Layout from "../layouts/Layout.astro";
+import ConnectionField from "../components/ConnectionField.astro";
+
+// the role line rises word by word; delays are computed, not hand-written
+const roleWords = "Social Psychology Researcher & Speaker".split(" ");
 ---
 
 <Layout
@@ -25,7 +29,15 @@ import Layout from "../layouts/Layout.astro";
         <span class="n1">Alma-Sophia</span>
         <span class="n2">Merscher</span>
       </h1>
-      <p class="role">Social Psychology Researcher &amp; Speaker</p>
+      <p class="role">
+        {
+          roleWords.map((w, i) => (
+            <>
+              <span class="word" style={`--word-delay:${420 + i * 90}ms`}>{w}</span>{" "}
+            </>
+          ))
+        }
+      </p>
     </div>
 
     <a class="scroll-cue" href="#intro" aria-label="Skip to introduction">
@@ -34,18 +46,19 @@ import Layout from "../layouts/Layout.astro";
   </section>
 
   <section class="wrap intro" id="intro">
-    <p class="lead">Welcome, and thank you for stopping by.</p>
-    <p>
+    <p class="lead" data-reveal>Welcome, and thank you for stopping by.</p>
+    <p data-reveal style="--reveal-delay:80ms">
       I'm a psychologist, affiliated with the International Stone Center for Inequality
-      Research at LMU Munich. Most of my work is about loneliness and social cohesion. I am
-      interested in what pulls people apart, what holds them together, and how this shapes
-      the way we think and act politically. In a second strand, I look at how stigma and
-      loneliness feed into one another and how we could counter that stigma.
+      Research at LMU Munich. Most of my work is about
+      <span class="hl">loneliness and social cohesion</span>. I am interested in what pulls
+      people apart, what holds them together, and how this shapes the way we think and act
+      politically. In a second strand, I look at how stigma and loneliness feed into one
+      another and how we could counter that stigma.
     </p>
-    <p>
+    <p data-reveal style="--reveal-delay:160ms">
       I also run an <a href="/interest-group">international interest group</a> for
       researchers working on loneliness, and I care about getting research out of the
-      journals and <a href="/engagements">into the world</a>. On{" "}
+      journals and <a href="/engagements" class="squiggle">into the world</a>. On{" "}
       <a href="https://www.linkedin.com/company/tackling-loneliness/" target="_blank" rel="noopener">
         Tackling Loneliness
       </a>, my LinkedIn page, I synthesize current research and open questions on
@@ -54,7 +67,9 @@ import Layout from "../layouts/Layout.astro";
     </p>
 
 
-    <div class="signposts">
+    <ConnectionField />
+
+    <div class="signposts" data-reveal>
       <a class="signpost" href="/research">
         <p class="eyebrow">Research</p>
         <h2>What I work on</h2>
@@ -67,7 +82,7 @@ import Layout from "../layouts/Layout.astro";
       </a>
     </div>
 
-    <div class="connect">
+    <div class="connect" data-reveal style="--reveal-delay:80ms">
       <a
         class="connect-card"
         href="https://www.linkedin.com/company/tackling-loneliness/"

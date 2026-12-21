@@ -68,29 +68,6 @@ at small sizes and are not free to nudge: `--accent-rust-deep` exists because
 German compound nouns overflow narrow viewports, so German text carries `lang="de"` and
 hyphenates.
 
-### Motion and interaction
-
-Visual language borrows from Ines Montani: a yellow marker highlight (`.hl`), hand-drawn
-squiggle underlines (`.squiggle`), pill toggles filled with `--marker`. The interaction
-idea — one illustration with switchable states — comes from ronacher.eu, but the
-illustration is `ConnectionField.astro`, which is about Alma's own subject: twelve people
-shown connected and apart.
-
-All JavaScript is **vanilla and inline**, no framework and no dependency, because of the
-no-third-party-request rule. Three things it must keep doing:
-
-- **`<noscript>` in `Layout.astro` neutralises every reveal.** Without it, JS off means
-  `[data-reveal]` stays at `opacity: 0` and the page looks empty.
-- **The reveal observer also accepts `boundingClientRect.top < 0`.** A fast scroll or an
-  anchor jump can carry an element from below the viewport to above it between ticks, so
-  intersection alone leaves it invisible forever.
-- **Tweens are time-based, never per-frame.** A per-frame lerp runs at whatever rate the
-  device paints: it crawls on a throttled tab and sprints at 120Hz.
-
-Reveals, word entrances and stroke drawing all sit inside
-`@media (prefers-reduced-motion: no-preference)`, so reduced motion gets the finished
-state with no animation at all.
-
 **All colors and fonts are CSS custom properties in `src/styles/global.css`.** Change
 them there and the whole site follows. Never hardcode a hex value in a component.
 

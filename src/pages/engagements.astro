@@ -133,22 +133,9 @@ const ordered = (key) =>
     <p class="eyebrow">Engagements</p>
     <h1>Talks, panels &amp; media</h1>
 
-    {/* Filter. Without JS every group is shown, which is the full list anyway. */}
-    <div class="filters" role="group" aria-label="Filter by format">
-      <button type="button" data-filter="all" aria-pressed="true">All</button>
-      {
-        groups.map((g) => (
-          <button type="button" data-filter={g.key} aria-pressed="false">
-            {g.label}
-          </button>
-        ))
-      }
-    </div>
-    <p class="count" aria-live="polite" data-count></p>
-
     {
       groups.map((g) => (
-        <section class="group" data-group={g.key} style={`--cat:${g.cat}`}>
+        <section class="group" style={`--cat:${g.cat}`}>
           <h2 class="group-head">{g.label}</h2>
           <ul class="rows">
             {ordered(g.key).map((e) => (
@@ -175,32 +162,6 @@ const ordered = (key) =>
   </section>
 </Layout>
 
-<script is:inline>
-  (() => {
-    const btns = [...document.querySelectorAll(".filters button")];
-    const groups = [...document.querySelectorAll(".group[data-group]")];
-    const count = document.querySelector("[data-count]");
-    if (!btns.length || !groups.length) return;
-
-    const total = groups.reduce((n, g) => n + g.querySelectorAll(".rows li").length, 0);
-
-    const apply = (key) => {
-      let shown = 0;
-      groups.forEach((g) => {
-        const on = key === "all" || g.dataset.group === key;
-        g.hidden = !on;
-        if (on) shown += g.querySelectorAll(".rows li").length;
-      });
-      btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === key)));
-      count.textContent =
-        key === "all" ? `${total} entries` : `${shown} of ${total} entries`;
-    };
-
-    btns.forEach((b) => b.addEventListener("click", () => apply(b.dataset.filter)));
-    apply("all");
-  })();
-</script>
-
 <style>
   .page {
     padding: 3rem 1.5rem 4rem;
@@ -213,40 +174,6 @@ const ordered = (key) =>
     font-size: 2.1rem;
     margin-bottom: 0.8rem;
   }
-  .filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin: 1.4rem 0 0.9rem;
-  }
-  .filters button {
-    font: inherit;
-    font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    padding: 0.45rem 0.9rem;
-    border-radius: 999px;
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text-muted);
-    cursor: pointer;
-  }
-  .filters button:hover {
-    border-color: var(--accent-deep);
-    color: var(--accent-deep);
-  }
-  .filters button[aria-pressed="true"] {
-    background: var(--marker);
-    border-color: var(--marker);
-    color: var(--text);
-  }
-  .count {
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    margin: 0 0 1rem;
-  }
-
   .group {
     margin-top: 2.5rem;
   }

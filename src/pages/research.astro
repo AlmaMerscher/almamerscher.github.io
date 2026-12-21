@@ -20,25 +20,54 @@ const inProgress = [
       "Not all disconnection is equal: Disentangling loneliness from perceived societal misfit as predictors of populist attitudes and voting intentions",
     blurb: "To be submitted shortly.",
     status: "In preparation",
+    preprintDoi: "10.31234/osf.io/58sp3_v1",
+  },
+  {
+    authors: "Merscher, A.-S., Gado, S., & Gamer, M.",
+    title:
+      "Eyes on the prize or on threats that arise? Gaze, motor, and autonomic dynamics as humans balance appetitive and defensive behaviors",
+    blurb:
+      "Part of my research at the University of Würzburg. We pit defensive and appetitive tasks against each other and investigate how performance on each competes under increasing levels of threat.",
+    status: "Under review in Psychophysiology",
   },
   {
     authors: "Merscher, A.-S., & Weiß, M.",
     title:
       "Stepping back to reconnect? Within- and between-person dynamics of loneliness and social withdrawal across the first university semester",
     blurb:
-      "Under revision for the special issue “Advancing Knowledge About Loneliness: Measurements, Pathways, and Intervention Programs from Infancy to Older Adulthood” in the International Journal of Psychology.",
-    status: "Under revision",
-  },
-  {
-    authors: "Merscher, A.-S., Gado, S., & Gamer, M.",
-    title: "Survival computations in humans",
-    blurb:
-      "Part of my research at the University of Würzburg. We pit defensive and appetitive tasks against each other and investigate how performance on each competes under increasing levels of threat.",
-    status: "In progress",
+      "Letter of intent accepted for the special issue “Advancing Knowledge About Loneliness: Measurements, Pathways, and Intervention Programs from Infancy to Older Adulthood” in the International Journal of Psychology, with the full manuscript invited.",
+    status: "Invited submission",
   },
 ];
 
 const publications = [
+  {
+    year: "In press",
+    authors: "Merscher, A.-S., & Schobin, J.",
+    title: "Einsamkeit und Kooperativität",
+    lang: "de",
+    venue: "Mittelweg 36.",
+  },
+  {
+    year: "2026",
+    // 24 authors: APA lists the first 19, an ellipsis, then the final author
+    authors:
+      "Merscher, A.-S., Barreto, M., Behrendt, M., Breil, C., Claus, N., Desai, L., Fokkema, T., Hobson, H., Hunsmann, J., Kunz, J., Lane, L., Liu, S., Merkel, L., Nesterko, Y., Pschiuk, L., Reinhard, M., Rodriguez-Blazquez, C., Schilling, E., Seewer, N., … Vögele, C.",
+    title:
+      "The intersection of loneliness and stigma: Challenges and research directions",
+    venue: "Perspectives in Public Health. Advance online publication.",
+    doi: "10.1177/17579139261506324",
+  },
+  {
+    year: "2026",
+    authors:
+      "Funk, F., Voit, M., Twardawski, M., Dreisbusch, M., & Merscher, A.-S.",
+    title: "Injustice",
+    venue:
+      "In Handbook of Peace Psychology (Part 5: Dynamics of Violence and Peace, Chapter 5.2.3).",
+    url: "https://handbuch-friedenspsychologie.de/en/chapters/injustice/",
+    urlLabel: "handbuch-friedenspsychologie.de",
+  },
   {
     year: "2026",
     authors:
@@ -157,6 +186,14 @@ const publications = [
             </p>
             <h3>{p.title}</h3>
             <p class="blurb">{p.blurb}</p>
+            {p.preprintDoi && (
+              <p class="preprint">
+                Preprint:{" "}
+                <a href={`https://doi.org/${p.preprintDoi}`} rel="noopener">
+                  doi.org/{p.preprintDoi}
+                </a>
+              </p>
+            )}
           </li>
         ))
       }
@@ -184,12 +221,22 @@ const publications = [
               </p>
               <p class="pub-title" lang={p.lang ?? undefined}>{p.title}</p>
               <p class="venue" lang={p.lang ?? undefined}>{p.venue}</p>
-              <p class="meta">
-                {p.note && <span class="note">{p.note}</span>}
-                <a href={`https://doi.org/${p.doi}`} rel="noopener">
-                  doi.org/{p.doi}
-                </a>
-              </p>
+              {/* a DOI, a plain link, or neither — in-press work has no identifier yet */}
+              {(p.doi || p.url || p.note) && (
+                <p class="meta">
+                  {p.note && <span class="note">{p.note}</span>}
+                  {p.doi && (
+                    <a href={`https://doi.org/${p.doi}`} rel="noopener">
+                      doi.org/{p.doi}
+                    </a>
+                  )}
+                  {!p.doi && p.url && (
+                    <a href={p.url} target="_blank" rel="noopener">
+                      {p.urlLabel ?? p.url}
+                    </a>
+                  )}
+                </p>
+              )}
             </div>
           </li>
         ))
@@ -258,6 +305,15 @@ const publications = [
     font-size: 0.9rem;
     color: var(--text-muted);
     line-height: 1.6;
+  }
+  .preprint {
+    font-size: 0.82rem;
+    margin-top: 0.4rem !important;
+    color: var(--text-muted);
+  }
+  .preprint a {
+    color: var(--accent-deep);
+    overflow-wrap: anywhere;
   }
 
   .pubs {

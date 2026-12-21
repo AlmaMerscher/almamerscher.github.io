@@ -53,6 +53,13 @@
   --link-card-bg: #e7efec;
   --link-card-accent: #255f58;
 
+  /* Marker highlight, after Ines Montani's yellow blocks. Sits behind dark text,
+     so it must stay light: --text on it is 11.8:1. */
+  --marker: #f6d64a;
+  --marker-soft: #fbe9a0;
+
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+
   --font-serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
   --font-sans: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
   /* Display face for the hero. System stack for now — a self-hosted grotesk would match
@@ -61,6 +68,89 @@
     -apple-system, "Helvetica Neue", Arial, sans-serif;
 
   --content-width: 900px;
+}
+
+/* ---------------------------------------------------------------------------
+   Motion. Everything animated here is decoration layered over content that is
+   already readable, so switching it off changes nothing but the entrance.
+   --------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 620ms var(--ease-out),
+      transform 620ms var(--ease-out);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  [data-reveal].is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* hero words rise in one after another */
+  .word {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(0.4em);
+    animation: word-rise 720ms var(--ease-out) forwards;
+    animation-delay: var(--word-delay, 0ms);
+  }
+  @keyframes word-rise {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* hand-drawn strokes draw themselves on */
+  .draw-on path,
+  .draw-on line,
+  .draw-on polyline {
+    stroke-dasharray: var(--len, 300);
+    stroke-dashoffset: var(--len, 300);
+  }
+  .draw-on.is-in path,
+  .draw-on.is-in line,
+  .draw-on.is-in polyline {
+    animation: draw 900ms var(--ease-out) forwards;
+    animation-delay: var(--draw-delay, 0ms);
+  }
+  @keyframes draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+/* Marker highlight behind a word or phrase. The pseudo-element sits behind the
+   text, skewed slightly so the ends look hand-drawn rather than printed. */
+.hl {
+  position: relative;
+  white-space: nowrap;
+}
+.hl::before {
+  content: "";
+  position: absolute;
+  left: -0.18em;
+  right: -0.18em;
+  bottom: 0.02em;
+  height: 0.62em;
+  background: var(--marker);
+  transform: skewX(-12deg) rotate(-0.6deg);
+  z-index: -1;
+  border-radius: 2px 6px 3px 5px;
+}
+
+/* Hand-drawn squiggle under a phrase, as an inline SVG background. */
+.squiggle {
+  /* stroke is --accent-deep (#9e5526), not --accent: plain burnt orange is 2.93:1 on
+     the page ground, below the 3:1 floor for a graphic element */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10' preserveAspectRatio='none'%3E%3Cpath d='M2 7 C 18 2, 28 9, 44 5 S 72 2, 88 6 S 110 8, 118 4' fill='none' stroke='%239e5526' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 0.45em;
+  padding-bottom: 0.22em;
 }
 
 * {

@@ -68,14 +68,31 @@ at small sizes and are not free to nudge: `--accent-rust-deep` exists because
 German compound nouns overflow narrow viewports, so German text carries `lang="de"` and
 hyphenates.
 
-### Four versions
+### Five versions
 
-`src/styles/versions.css` holds four presentations of the same content, switched by
-`data-version` on `<html>` and chosen with `?v=a|b|c|d`. Each is derived from Alma's
+`src/styles/versions.css` holds five presentations of the same content, switched by
+`data-version` on `<html>` and chosen with `?v=a|b|c|d|e`. Each is derived from Alma's
 subject rather than from a style shelf: **A Ties** (ink ground, hairlines running between
-parts), **B Proximity** (paper, blocks a hairline apart, never touching), **C Signal**
-(broadcast: Anton caps, mono readouts, one alert red), **D Measure** (instrument white,
-ruled margin with ticks, tabular numbers).
+parts), **B Proximity** (corridor green-grey, blocks a hairline apart, never touching),
+**C Signal** (broadcast: Anton caps, mono readouts, one alert red), **D Measure** (graph
+paper, ruled grid, tabular numbers).
+
+**E is the original** — the site as it stood before the redesign: petrol teal, burnt
+orange, the pale teal-tinted ground. It has no token block, because `global.css` still
+holds exactly those values; E is the *absence* of an override. Don't "add" E's tokens to
+`versions.css` — that would duplicate the defaults and they would drift apart.
+
+**E also keeps the other figure.** The home page renders both `ConnectionField` (the
+click toggle, E only) and `ScrollField` (the pinned scroll stage, A–D only); CSS decides
+which one the version shows. Version state is client-side, so neither can be chosen at
+build time.
+
+**Grounds come from the subject, not from a palette shelf.** B was `#efe9df` and D was
+`#fbfbfa` — the beige and off-white the anti-default rules name outright. They are now
+a corridor green-grey and graph paper. Each version also carries a trace of what makes
+it: scan lines on A's lab monitor, a halftone dot grid on C's print, the ruled grid on D.
+B carries none on purpose, because its subject is bare proximity and a texture would fill
+the very gaps it is about.
 
 Rules that hold the set together:
 
@@ -83,12 +100,13 @@ Rules that hold the set together:
   to the visitor's device, which is also what keeps the no-cookie position intact.
 - **The version is set in an inline `<head>` script before first paint.** Without it the
   page shows A for a frame and repaints on every navigation.
-- **Each version has its own portrait composite** (`alma-a-640.webp` … `alma-d-640.webp`),
-  flattened onto that version's hero ground, loaded as a CSS background so the browser
-  fetches only the matching one. Change a hero ground and you must regenerate its file,
-  or the photo carries a rectangle of the old colour.
-- **Two heroes are dark (A, C) and two are light (B, D)** on purpose, so the four read
-  apart rather than as four palettes of one layout.
+- **Each version has its own portrait composite** (`alma-a-640.webp` … `alma-d-640.webp`,
+  and `alma-portrait-teal-640.webp` for E), flattened onto that version's hero ground,
+  loaded as a CSS background so the browser fetches only the matching one. Change a hero
+  ground and you must regenerate its file, or the photo carries a rectangle of the old
+  colour. Regenerate from `alma-portrait-640.webp`, the transparent original.
+- **Two heroes are dark (A, C) and three are light (B, D, E)** on purpose, so the set
+  reads apart rather than as five palettes of one layout.
 - Tokens that only exist because a light hero broke a dark assumption: `--foot-text`
   (the footer stays dark when the hero is light) and `--on-marker` (body colour is light
   on a dark version and would vanish on the yellow marker).

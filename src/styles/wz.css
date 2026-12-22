@@ -1,0 +1,64 @@
+/* ===========================================================================
+   Shared ground for W, X, Y and Z. A–I never match anything in this file
+   except the first rule, which hides the markup that belongs to W–Z.
+   =========================================================================== */
+.wz {
+  display: none;
+}
+
+/* registered, so a colour held in a variable can be animated */
+@property --tone {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0b7a4b;
+}
+
+:root:is([data-version="w"], [data-version="x"], [data-version="y"], [data-version="z"]):not(#_) {
+  /* No fade-in on scroll in this set. Content is there when you get to it; motion is
+     kept for the few places where something actually happens. */
+  & [data-reveal] {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    transition: none;
+  }
+  & .word {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+  & :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+  & .squiggle {
+    background-image: none;
+    padding-bottom: 0;
+  }
+  & .page > .eyebrow {
+    display: none;
+  }
+  & .scroll-cue {
+    display: none;
+  }
+
+  /* No small line above a title (Alma, 2026-12-22): outlet, format and date follow it. */
+  & .rows .body {
+    display: flex;
+    flex-direction: column;
+  }
+  & .rows .title {
+    order: -1;
+  }
+
+  /* where the version switch sits beside the site name instead of at the foot */
+  --switch-room: 0rem;
+  @media (min-width: 1361px) {
+    --switch-room: 24.5rem;
+  }
+}
+
+/* While the version itself is switching, the whole page is one snapshot. */
+html[data-vswitch] :is(.w-panel, .w-portrait, .hero .role, .z-square, .z-square canvas, main, .site-nav, .links, .site-foot, .brand, .hero h1, .book, .pubs li) {
+  view-transition-name: none !important;
+}

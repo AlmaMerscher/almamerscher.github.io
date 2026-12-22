@@ -1,0 +1,20 @@
+---
+// Y: her publications as paperbacks on a shelf. The width of a spine is the number of
+// people who wrote it, so the shelf shows collaboration, not decoration. Each spine
+// links to its own record on the research page, and flies there (see v-y.css).
+import { publications } from "../../pages/research.astro";
+import { people } from "./people.js";
+---
+
+<ol class="shelf wz">
+  {
+    publications.map((p, i) => (
+      <li class="book" style={`--n:${people(p)}`}>
+        <a href={`/research#pub-${i + 1}`}>
+          <span class="book-title" lang={p.lang ?? undefined}>{p.title}</span>
+          <span class="book-year">{p.year}</span>
+        </a>
+      </li>
+    ))
+  }
+</ol>

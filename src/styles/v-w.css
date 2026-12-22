@@ -1,0 +1,1002 @@
+/* ===========================================================================
+   W — BLOG
+   One voice on the left, everything she has said on the right. The panel never
+   leaves: it takes the colour of the kind of entry you are reading (paper,
+   press, talk, panel, podcast) and shows its year behind her portrait, so
+   colour and numeral tell you where you are. Pages change inside the right
+   column only. Familjen Grotesk for headings, Literata for reading.
+   =========================================================================== */
+:root[data-version="w"]:not(#_) {
+  --w-panel: clamp(330px, 34vw, 580px);
+  --w-pad: clamp(2rem, 5.5vw, 6rem);
+  --text: #15181c;
+  --text-muted: #4a5157;
+  --border: rgba(21, 24, 28, 0.16);
+  --surface: #ffffff;
+  --surface-hover: #ffffff;
+  --accent: #15181c;
+  --on-accent: #ffffff;
+  --accent-deep: #15181c;
+  --font-sans: "Literata Variable", Georgia, serif;
+  --font-serif: "Familjen Grotesk Variable", system-ui, sans-serif;
+  --font-display: "Familjen Grotesk Variable", system-ui, sans-serif;
+
+  /* ---- colour: one tone per kind of entry -------------------------------- */
+  & body {
+    --tone: #0b7a4b;
+    --tone-ink: #ffffff;
+    background: #f1f7f4;
+    background: color-mix(in srgb, var(--tone) 9%, #ffffff);
+    font-optical-sizing: auto;
+    transition: --tone 700ms cubic-bezier(0.3, 0, 0.1, 1);
+  }
+  & body:has(.w-panel:is([data-tone="publication"])) {
+    --tone: #2438e0;
+    --tone-ink: #ffffff;
+  }
+  & body:has(.w-panel:is([data-tone="press"])) {
+    --tone: #ff5a36;
+    --tone-ink: #15181c;
+  }
+  & body:has(.w-panel:is([data-tone="podcast"], [data-tone="radio"])) {
+    --tone: #ff8ac4;
+    --tone-ink: #15181c;
+  }
+  & body:has(.w-panel:is([data-tone="panel"])) {
+    --tone: #ffc91c;
+    --tone-ink: #15181c;
+  }
+
+  & ::selection {
+    background: #15181c;
+    color: #ffffff;
+  }
+  & h1,
+  & h2,
+  & h3 {
+    font-weight: 700;
+    letter-spacing: -0.035em;
+  }
+
+  /* ---- the panel --------------------------------------------------------- */
+  & .w-panel {
+    display: block;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 10;
+    width: var(--w-panel);
+    overflow: hidden;
+    background: var(--tone);
+    color: var(--tone-ink);
+  }
+  & .w-portrait {
+    position: absolute;
+    right: -4%;
+    bottom: 0;
+    height: min(60vh, calc(var(--w-panel) * 1.16));
+    aspect-ratio: 640 / 802;
+    background: url("/images/alma-portrait-640.webp") bottom right / contain no-repeat;
+  }
+  & .w-year {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: min(43vh, calc(var(--w-panel) * 0.83));
+    height: 1em;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: calc(var(--w-panel) * 0.475);
+    line-height: 1;
+    letter-spacing: -0.07em;
+    text-align: center;
+    color: var(--tone-ink);
+    opacity: 0.2;
+    font-variant-numeric: tabular-nums;
+  }
+  & .w-year span {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* her name: the h1 on the front page, the site link everywhere else, same spot */
+  & .hero {
+    display: contents;
+  }
+  & .hero-fx,
+  & .hero-figure {
+    display: none;
+  }
+  & .hero-inner,
+  & .brand {
+    position: fixed;
+    left: clamp(1.2rem, 2.2vw, 2.2rem);
+    top: 6.4rem;
+    z-index: 20;
+    width: calc(var(--w-panel) - 3rem);
+    padding: 0;
+    border: 0;
+    color: var(--tone-ink);
+  }
+  & .hero h1,
+  & .brand {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: min(calc(var(--w-panel) * 0.142), 11vh);
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    color: var(--tone-ink);
+  }
+  & .brand {
+    max-width: 6.4em;
+  }
+  & .hero h1 .n2 {
+    font-weight: 700;
+    color: inherit;
+  }
+  & .hero .role {
+    margin: 0.9rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    text-transform: none;
+    color: var(--tone-ink);
+  }
+  & body:has(.hero) .brand {
+    display: none;
+  }
+
+  /* ---- navigation: rides on top of the reading column --------------------- */
+  & .site-nav {
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    margin-left: var(--w-panel);
+    border: 0;
+    background: #f1f7f4;
+    background: color-mix(in srgb, var(--tone) 9%, #ffffff);
+  }
+  & .nav-inner {
+    max-width: none;
+    justify-content: flex-start;
+    padding: 1.1rem var(--w-pad) 0.9rem;
+  }
+  & .links {
+    gap: 0 1.7rem;
+  }
+  & .links a {
+    padding: 0.5rem 0;
+    font-family: var(--font-display);
+    font-size: 1.04rem;
+    font-weight: 600;
+    background: linear-gradient(var(--tone), var(--tone)) 0 88% / 0 4px no-repeat;
+    transition: background-size 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  & .links a:hover,
+  & .links a[aria-current] {
+    color: inherit;
+    background-size: 100% 4px;
+  }
+
+  /* ---- reading column ------------------------------------------------------ */
+  /* above the panel: naming it for the page transition makes it a stacking context,
+     and her name (fixed, over the panel) lives inside it */
+  & main {
+    position: relative;
+    z-index: 12;
+    margin-left: var(--w-panel);
+  }
+  & .vswitch button {
+    font-family: var(--font-display);
+  }
+  & .intro,
+  & .page,
+  & .stream {
+    max-width: 920px;
+    margin: 0;
+    padding: clamp(2.5rem, 7vh, 5rem) var(--w-pad) 0;
+  }
+  & .intro > p,
+  & .prose p {
+    max-width: 62ch;
+    margin: 0 0 1.4rem;
+    font-size: clamp(1.1rem, 1.35vw, 1.28rem);
+    line-height: 1.62;
+  }
+  & .intro > .lead,
+  & .page > h1 {
+    max-width: 12ch;
+    margin: 0 0 2.6rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.9rem, 5.9vw, 6rem);
+    line-height: 0.92;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+  & .intro > .lead {
+    max-width: 11ch;
+  }
+  & .intro > p a,
+  & .prose a,
+  & .legal a,
+  & .preprint a {
+    color: inherit;
+    text-decoration: none;
+    background: linear-gradient(var(--tone), var(--tone)) 0 100% / 100% 0.16em no-repeat;
+    transition: background-size 220ms ease;
+  }
+  & .intro > p a:hover,
+  & .prose a:hover,
+  & .legal a:hover,
+  & .preprint a:hover {
+    background-size: 100% 0.32em;
+  }
+  & .hl {
+    padding: 0 0.12em;
+    color: var(--tone-ink);
+    background: var(--tone);
+    border-radius: 0.12em;
+    white-space: normal;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  /* the figure in the post: hers to click, in the panel's colour */
+  & .stage,
+  & .field-caption {
+    display: none;
+  }
+  & .field {
+    display: block;
+    margin: 4rem 0 0;
+  }
+  & .field-frame {
+    padding: 1.6rem 1.6rem 5rem;
+    border: 0;
+    border-radius: 26px;
+    background: var(--tone);
+  }
+  & .field #cf-links {
+    stroke: var(--tone-ink);
+  }
+  & .field #cf-nodes circle {
+    fill: var(--tone-ink);
+    stroke: none;
+  }
+  & .field #cf-nodes circle:first-child {
+    fill: var(--tone);
+    stroke: var(--tone-ink);
+    stroke-width: 4;
+  }
+  & .field-controls {
+    left: 1.6rem;
+    bottom: 1.5rem;
+  }
+  & .field-controls button,
+  & .filters button {
+    min-height: 44px;
+    padding: 0 1.2rem;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--tone-ink);
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-transform: none;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+  & .field-controls button[aria-pressed="true"] {
+    background: var(--tone-ink);
+    border-color: var(--tone-ink);
+    color: var(--tone);
+  }
+  & .field figcaption {
+    max-width: 58ch;
+    margin-top: 1.2rem;
+    font-size: 1rem;
+    color: var(--text-muted);
+  }
+
+  /* ---- where to go next: each in the colour of the page it opens ----------- */
+  & .signposts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: 5rem;
+  }
+  & .signpost {
+    display: flex;
+    flex-direction: column;
+    min-height: 15rem;
+    padding: 1.5rem 1.6rem 1.7rem;
+    border: 0;
+    border-radius: 26px;
+    background: #2438e0;
+    color: #ffffff;
+    transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  & .signpost + .signpost {
+    background: #ff5a36;
+    color: #15181c;
+  }
+  & .signpost:hover {
+    transform: translateY(-5px);
+  }
+  & .signpost h2 {
+    margin: 2rem 0 0.5rem;
+    font-size: clamp(1.9rem, 3vw, 2.9rem);
+    line-height: 0.95;
+  }
+  & .signpost .desc {
+    font-size: 1rem;
+    color: inherit;
+  }
+  & .connect {
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  & .connect-card {
+    padding: 1rem 1.4rem 1rem 1rem;
+    border: 0;
+    border-radius: 26px;
+    background: #ffffff;
+    color: var(--text);
+    transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  & .connect-card:hover {
+    transform: translateY(-3px);
+  }
+  & .badge {
+    border-radius: 14px;
+    background: #15181c;
+    color: #ffffff;
+  }
+  & .connect-title {
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+  }
+  & .connect-desc {
+    color: var(--text-muted);
+  }
+
+  /* ---- the stream ------------------------------------------------------------ */
+  & .stream {
+    display: block;
+    padding-top: 7rem;
+  }
+  & .stream-h {
+    max-width: 14ch;
+    margin: 0 0 3rem;
+    font-size: clamp(2.3rem, 4.3vw, 4.2rem);
+    line-height: 0.94;
+    letter-spacing: -0.045em;
+  }
+  & .st-list,
+  & .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  & .st {
+    --k: #2438e0;
+    --k-ink: #ffffff;
+    position: relative;
+    padding: 1.7rem 0 2rem;
+    border-top: 2px solid var(--text);
+  }
+  & .st:is([data-tone="keynote"], [data-tone="talk"], [data-tone="impulse"]) {
+    --k: #0b7a4b;
+    --k-ink: #ffffff;
+  }
+  & .st[data-tone="press"] {
+    --k: #ff5a36;
+    --k-ink: #15181c;
+  }
+  & .st:is([data-tone="podcast"], [data-tone="radio"]) {
+    --k: #ff8ac4;
+    --k-ink: #15181c;
+  }
+  & .st[data-tone="panel"] {
+    --k: #ffc91c;
+    --k-ink: #15181c;
+  }
+  & .st-top {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin: 1rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  & .st-kind {
+    padding: 0.18rem 0.7rem 0.24rem;
+    border-radius: 999px;
+    background: var(--k);
+    color: var(--k-ink);
+    font-weight: 600;
+  }
+  & .st-title {
+    max-width: 25ch;
+    font-size: clamp(1.55rem, 2.35vw, 2.25rem);
+    line-height: 1.06;
+    text-wrap: pretty;
+  }
+  & .st-title a {
+    text-decoration: none;
+    background: linear-gradient(var(--k), var(--k)) 0 96% / 0 0.13em no-repeat;
+    transition: background-size 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  /* the whole row is the link */
+  & .st-title a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  & .st:hover .st-title a,
+  & .st-title a:focus-visible {
+    background-size: 100% 0.13em;
+  }
+  & .st-src {
+    max-width: 60ch;
+    margin: 0.7rem 0 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+  }
+  /* what she said out loud stands on its own colour, what she published on the page */
+  & .st:not([data-tone="publication"]) {
+    margin: 0 -1.6rem;
+    padding: 1.5rem 1.6rem 1.8rem;
+    border: 0;
+    border-radius: 26px;
+    background: var(--k);
+    color: var(--k-ink);
+  }
+  & .st:not([data-tone="publication"]) + .st {
+    margin-top: 1rem;
+  }
+  & .st:not([data-tone="publication"]) + .st[data-tone="publication"] {
+    margin-top: 2rem;
+  }
+  & .st[data-tone="publication"] + .st:not([data-tone="publication"]) {
+    margin-top: 1rem;
+  }
+  & .st:not([data-tone="publication"]) .st-kind {
+    padding-left: 0;
+  }
+  & .st:not([data-tone="publication"]) .st-title {
+    font-size: clamp(1.8rem, 3vw, 2.9rem);
+    line-height: 1;
+  }
+  & .st:not([data-tone="publication"]) .st-title a {
+    background-image: linear-gradient(var(--k-ink), var(--k-ink));
+    background-position: 0 98%;
+    background-size: 0 0.07em;
+  }
+  & .st:not([data-tone="publication"]):hover .st-title a,
+  & .st:not([data-tone="publication"]) .st-title a:focus-visible {
+    background-size: 100% 0.07em;
+  }
+  & .st:not([data-tone="publication"]) .st-src {
+    color: inherit;
+  }
+
+  /* ---- research ---------------------------------------------------------------- */
+  & .section-heading,
+  & .group-head,
+  & .prose h2 {
+    margin: 5.5rem 0 1.6rem;
+    padding: 0;
+    border: 0;
+    font-size: clamp(2rem, 3.4vw, 3.3rem);
+    line-height: 0.96;
+  }
+  & .prose h2 {
+    margin: 3.6rem 0 0.9rem;
+    font-size: clamp(1.7rem, 2.6vw, 2.5rem);
+  }
+  & .wip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  & .wip li {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem 1.5rem 1.7rem;
+    border: 0;
+    border-radius: 26px;
+    background: #ffffff;
+  }
+  & .status {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-transform: none;
+    color: #2438e0;
+  }
+  & .wip h3 {
+    order: -1;
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
+    line-height: 1.08;
+  }
+  & .wip .authors {
+    margin: 0.3rem 0 0.7rem;
+  }
+  & .authors,
+  & .venue,
+  & .blurb,
+  & .preprint,
+  & .meta {
+    font-size: 0.98rem;
+    line-height: 1.5;
+  }
+  & .pubs {
+    gap: 0;
+  }
+  & .pubs li {
+    grid-template-columns: 5.2rem minmax(0, 1fr);
+    padding: 1.6rem 0 1.8rem;
+    border-top: 2px solid var(--text);
+  }
+  & .year {
+    padding-top: 0.12rem;
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  & .yr-same .year {
+    opacity: 0;
+  }
+  & .pubs li > div {
+    display: flex;
+    flex-direction: column;
+  }
+  & .pub-title {
+    order: -1;
+    margin: 0 0 0.6rem;
+    font-size: clamp(1.35rem, 1.9vw, 1.75rem);
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    text-wrap: pretty;
+  }
+  & .meta a {
+    color: #2438e0;
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+
+  /* ---- engagements ----------------------------------------------------------------- */
+  & .filters {
+    gap: 0.5rem;
+    margin: 0 0 1rem;
+  }
+  & .filters button {
+    color: var(--text);
+  }
+  & .filters button:hover {
+    border-color: currentColor;
+    color: var(--text);
+    background: rgba(21, 24, 28, 0.08);
+  }
+  & .filters button[aria-pressed="true"] {
+    background: #15181c;
+    border-color: #15181c;
+    color: #ffffff;
+  }
+  & .count {
+    font-size: 1rem;
+  }
+  & .group {
+    --k: #ff5a36;
+    --k-ink: #15181c;
+    margin-top: 0;
+  }
+  & .group[data-group="talk"] {
+    --k: #0b7a4b;
+    --k-ink: #ffffff;
+  }
+  & .group[data-group="panel"] {
+    --k: #ffc91c;
+  }
+  & .group:first-of-type .group-head {
+    margin-top: 3rem;
+  }
+  & .rows li,
+  & .rows li + li {
+    border: 0;
+  }
+  & .rows li + li {
+    margin-top: 1rem;
+  }
+  & .rows a {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.9rem 1rem;
+    padding: 1.4rem 1.6rem 1.7rem;
+    border-radius: 26px;
+    background: var(--k);
+    color: var(--k-ink);
+    transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  & .rows a:hover,
+  & .rows a:focus-visible {
+    background: var(--k);
+    transform: translateY(-3px);
+  }
+  & .rows li[data-tone="podcast"] a,
+  & .rows li[data-tone="radio"] a {
+    background: #ff8ac4;
+  }
+  & .chip,
+  & .date,
+  & .outlet {
+    padding: 0;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-transform: none;
+    color: inherit;
+  }
+  & .chip {
+    grid-row: 2;
+  }
+  & .right {
+    grid-column: 2;
+    grid-row: 2;
+    padding: 0;
+  }
+  & .body {
+    grid-column: 1 / -1;
+    gap: 0.4rem;
+  }
+  & .rows .title {
+    max-width: 24ch;
+    font-size: clamp(1.6rem, 2.7vw, 2.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+  & .rows .role,
+  & .rows .org {
+    margin: 0.2rem 0 0;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 400;
+    color: inherit;
+  }
+  & .arrow {
+    color: inherit;
+    font-size: 1.1rem;
+  }
+
+  /* ---- interest group, contact --------------------------------------------------------- */
+  & .page .prose .lead {
+    font-size: clamp(1.3rem, 1.8vw, 1.65rem);
+    line-height: 1.45;
+  }
+  & .page > .lead {
+    max-width: 34ch;
+    margin-bottom: 3rem;
+    font-size: clamp(1.3rem, 1.8vw, 1.65rem);
+    line-height: 1.45;
+    color: var(--text);
+  }
+  & .list {
+    gap: 0;
+  }
+  & .list li {
+    display: block;
+    padding: 1.2rem 0 1.5rem;
+    border: 0;
+    border-top: 2px solid var(--text);
+  }
+  & .k {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  & .list a {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 2vw, 1.8rem);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    color: var(--text);
+    background: linear-gradient(var(--tone), var(--tone)) 0 100% / 0 0.14em no-repeat;
+    transition: background-size 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  & .list a:hover {
+    background-size: 100% 0.14em;
+  }
+  & .list li:first-child a {
+    font-size: clamp(1.9rem, 4.2vw, 4rem);
+    line-height: 1;
+    letter-spacing: -0.055em;
+  }
+  & .legal {
+    font-size: 1.02rem;
+  }
+
+  /* ---- footer: closes the column, the panel stays ------------------------------------------ */
+  & .site-foot {
+    margin: 7rem 0 0 var(--w-panel);
+    background: #15181c;
+    color: #ffffff;
+  }
+  & .foot-inner {
+    max-width: none;
+    padding: 2.2rem var(--w-pad);
+    font-family: var(--font-display);
+    font-size: 1rem;
+    color: #ffffff;
+  }
+  & .foot-links a {
+    color: #ffffff;
+  }
+  & .foot-links a:hover {
+    color: #ffc91c;
+  }
+
+  /* ---- phones and small tablets: the panel opens the page instead ---------------------------- */
+  @media (max-width: 1000px) {
+    --w-panel: 100%;
+    --w-pad: 1.5rem;
+    /* only the row of links stays at the top; her name scrolls away with the panel */
+    & .site-nav,
+    & .nav-inner {
+      display: contents;
+    }
+    & .links {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      gap: 0 0.95rem;
+      margin: 0;
+      padding: 0.5rem 1.5rem;
+      background: var(--tone);
+      color: var(--tone-ink);
+    }
+    & .links a {
+      padding: 0.7rem 0;
+      font-size: 0.94rem;
+      background-image: linear-gradient(var(--tone-ink), var(--tone-ink));
+      background-position: 0 78%;
+    }
+    & .links a:hover,
+    & .links a[aria-current] {
+      background-size: 100% 3px;
+    }
+    & .w-panel {
+      position: relative;
+      z-index: 0;
+      inset: auto;
+      width: 100%;
+      height: min(74svh, 128vw);
+    }
+    & .w-portrait {
+      right: -6%;
+      height: 67%;
+      background-image: url("/images/alma-portrait-320.webp");
+    }
+    & .w-year {
+      display: none;
+    }
+    & .hero-inner {
+      position: absolute;
+      left: 1.5rem;
+      top: 5.4rem;
+      width: auto;
+    }
+    & main {
+      position: static;
+      z-index: auto;
+    }
+    & .hero h1 {
+      font-size: clamp(2.9rem, 15vw, 6rem);
+    }
+    /* inner pages: a slim band with her name, the portrait steps back */
+    & body:not(:has(.hero)) .w-panel {
+      height: 9.5rem;
+    }
+    & body:not(:has(.hero)) .w-portrait {
+      /* the box ends at the panel's edge, so on its own it is cropped the same way */
+      top: 0.8rem;
+      right: 1rem;
+      width: 11.4rem;
+      height: auto;
+      aspect-ratio: auto;
+      background-position: top center;
+      background-size: 100% auto;
+    }
+    & .brand {
+      position: absolute;
+      left: 1.5rem;
+      top: 5.3rem;
+      /* as wide as the h1 at the same size, so one can turn into the other */
+      width: 5.2em;
+      max-width: none;
+      font-size: clamp(2rem, 9vw, 3.4rem);
+    }
+    & .st:not([data-tone="publication"]) {
+      margin-inline: -0.6rem;
+      padding-inline: 1.3rem;
+    }
+    & main,
+    & .site-foot {
+      margin-left: 0;
+    }
+    & .intro,
+    & .page,
+    & .stream {
+      padding-top: 3rem;
+    }
+  }
+  @media (max-width: 1000px) and (min-width: 641px) {
+    & .w-portrait {
+      background-image: url("/images/alma-portrait-640.webp");
+    }
+  }
+  /* the five links take two rows here, so the name starts below them */
+  @media (max-width: 480px) {
+    & .hero-inner {
+      top: 7.4rem;
+    }
+    & .brand {
+      top: 7.3rem;
+    }
+    & body:not(:has(.hero)) .w-panel {
+      height: 8.4rem;
+    }
+  }
+  @media (max-width: 640px) {
+    & .signposts,
+    & .wip {
+      grid-template-columns: 1fr;
+    }
+    & .signpost {
+      min-height: 11rem;
+    }
+    & .pubs li {
+      grid-template-columns: 1fr;
+      gap: 0.4rem;
+    }
+    & .yr-same .year {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & body,
+    & .signpost,
+    & .connect-card,
+    & .rows a,
+    & .links a,
+    & .list a,
+    & .st-title a {
+      transition: none;
+    }
+    & .signpost:hover,
+    & .connect-card:hover,
+    & .rows a:hover {
+      transform: none;
+    }
+  }
+}
+
+/* ---- from page to page: the panel stays, only the column changes hands --------------- */
+@media (prefers-reduced-motion: no-preference) {
+  [data-version="w"] {
+    & .w-panel {
+      view-transition-name: w-panel;
+    }
+    & .site-nav {
+      view-transition-name: w-nav;
+    }
+    & .hero-inner {
+      view-transition-name: w-name;
+    }
+    @media (max-width: 1000px) {
+      & .links {
+        view-transition-name: w-nav;
+      }
+      & .hero-inner {
+        view-transition-name: none;
+      }
+      & .hero h1,
+      & .brand {
+        view-transition-name: w-name;
+      }
+      & .hero h1 {
+        width: max-content;
+      }
+      & .hero .role {
+        view-transition-name: w-role;
+      }
+      & .w-portrait {
+        view-transition-name: w-face;
+      }
+    }
+    & main {
+      view-transition-name: w-main;
+    }
+  }
+  [data-version="w"]:not([data-vswitch])::view-transition-old(root),
+  [data-version="w"]:not([data-vswitch])::view-transition-new(root),
+  [data-version="w"]::view-transition-new(w-panel),
+  [data-version="w"]::view-transition-new(w-nav) {
+    animation: none;
+  }
+  /* the live panel, not its snapshot, so its colour change is the real one */
+  [data-version="w"]::view-transition-old(w-panel),
+  [data-version="w"]::view-transition-old(w-nav) {
+    display: none;
+  }
+  @media (min-width: 1001px) {
+    [data-version="w"]::view-transition-group(w-main) {
+      animation: none;
+    }
+  }
+  /* on a phone the panel sits above the text: it shrinks to a band and grows back, she
+     and her name with it, and the column follows its lower edge */
+  @media (max-width: 1000px) {
+    [data-version="w"]:not([data-vswitch])::view-transition-group(*) {
+      animation-duration: 480ms;
+      animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+    }
+    [data-version="w"]:not([data-vswitch])::view-transition-new(w-panel) {
+      height: 100%;
+    }
+    /* The face is one picture at two sizes. Both snapshots keep the width of the travelling
+       box and hang from its top edge, so they cover each other exactly and need no fade;
+       the box always ends at the panel's lower edge. */
+    [data-version="w"]:not([data-vswitch])::view-transition-group(w-face) {
+      overflow: clip;
+    }
+    [data-version="w"]:not([data-vswitch])::view-transition-old(w-face),
+    [data-version="w"]:not([data-vswitch])::view-transition-new(w-face),
+    [data-version="w"]:not([data-vswitch])::view-transition-new(w-name) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    [data-version="w"]:not([data-vswitch])::view-transition-old(w-name) {
+      display: none;
+    }
+    [data-version="w"]:not([data-vswitch])::view-transition-old(w-role) {
+      animation-duration: 120ms;
+    }
+    [data-version="w"]:not([data-vswitch])::view-transition-new(w-role) {
+      animation-delay: 300ms;
+      animation-fill-mode: both;
+    }
+  }
+  [data-version="w"]::view-transition-old(w-main) {
+    height: auto;
+    animation: w-leave 170ms cubic-bezier(0.4, 0, 1, 1) both;
+  }
+  [data-version="w"]::view-transition-new(w-main) {
+    height: auto;
+    animation: w-arrive 560ms 170ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes w-leave {
+    to {
+      opacity: 0;
+      transform: translateY(-28px);
+    }
+  }
+  @keyframes w-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(72px);
+    }
+  }
+}

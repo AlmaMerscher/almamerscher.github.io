@@ -1,12 +1,13 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import { inProgress } from "../data/in-progress";
+import { people } from "../components/wz/people.js";
 
 // Publications, newest first. Every DOI below was resolved against Crossref/DataCite
 // and matched its title. Add new entries at the top.
 const ME = "Merscher, A.-S.";
 
-const publications = [
+export const publications = [
   {
     year: "In press",
     authors: "Merscher, A.-S., & Schobin, J.",
@@ -17,6 +18,7 @@ const publications = [
   {
     year: "2026",
     // 24 authors: APA lists the first 19, an ellipsis, then the final author
+    people: 24,
     authors:
       "Merscher, A.-S., Barreto, M., Behrendt, M., Breil, C., Claus, N., Desai, L., Fokkema, T., Hobson, H., Hunsmann, J., Kunz, J., Lane, L., Liu, S., Merkel, L., Nesterko, Y., Pschiuk, L., Reinhard, M., Rodriguez-Blazquez, C., Schilling, E., Seewer, N., … Vögele, C.",
     title:
@@ -168,8 +170,8 @@ const publications = [
     <h2 class="section-heading">Publications</h2>
     <ol class="pubs">
       {
-        publications.map((p) => (
-          <li>
+        publications.map((p, i) => (
+          <li id={`pub-${i + 1}`} style={`--n:${people(p)}`} data-people={people(p)}>
             <span class="year">{p.year}</span>
             <div>
               <p class="authors">

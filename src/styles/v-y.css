@@ -1,0 +1,1026 @@
+/* ===========================================================================
+   Y — ACADEMIA
+   Every academic is photographed in front of a bookshelf. This shelf is hers:
+   twelve publications, twelve typographic paperbacks in a full spectrum, each
+   spine as wide as the number of people who wrote it. Choose one and all of
+   them travel to the research page, where the shelf becomes a catalogue.
+   Unpublished work is there too, as loose sheets that have not been bound yet.
+   Set in EB Garamond throughout, on oxblood cloth.
+   =========================================================================== */
+:root[data-version="y"]:not(#_) {
+  --cloth: #3d0a1c;
+  --cloth-deep: #2a0512;
+  --board: #6b1a33;
+  --sheet: #fff3f4;
+
+  --bg: var(--cloth);
+  --text: #ffeaec;
+  --text-muted: #e9bcc5;
+  --border: rgba(255, 234, 236, 0.32);
+  --surface: var(--cloth-deep);
+  --surface-hover: var(--board);
+  --accent: #ffc940;
+  --on-accent: #2a0512;
+  --accent-deep: #ffeaec;
+  --font-sans: "EB Garamond Variable", Garamond, Georgia, serif;
+  --font-serif: "EB Garamond Variable", Garamond, Georgia, serif;
+  --font-display: "EB Garamond Variable", Garamond, Georgia, serif;
+  --y-pad: clamp(1.5rem, 4.6vw, 5rem);
+
+  & body {
+    background: var(--cloth);
+    font-size: 1.32rem;
+    font-weight: 430;
+    line-height: 1.48;
+    font-variant-numeric: oldstyle-nums;
+    font-kerning: normal;
+  }
+  & ::selection {
+    background: #ffc940;
+    color: var(--cloth-deep);
+  }
+  & h1,
+  & h2,
+  & h3 {
+    font-weight: 500;
+    letter-spacing: -0.022em;
+  }
+
+  /* the spectrum, once: spines, catalogue, figure and register all read it */
+  & :is(.book, .pubs li, .rows li):nth-child(12n + 1) { --c: #ff6f61; }
+  & :is(.book, .pubs li, .rows li):nth-child(12n + 2) { --c: #ff9340; }
+  & :is(.book, .pubs li, .rows li):nth-child(12n + 3) { --c: #ffb628; }
+  & :is(.book, .pubs li, .rows li):nth-child(12n + 4) { --c: #f9dc3c; }
+  & :is(.book, .pubs li, .rows li):nth-child(12n + 5) { --c: #bfd844; }
+  & :is(.book, .pubs li, .rows li):nth-child(12n + 6) { --c: #6cc665; }
+  & :is(.book, .pubs li, .rows li):nth-child(12n + 7) { --c: #2dbf9c; }
+  & :is(.book, .pubs li, .rows li):nth-child(12n + 8) { --c: #3cbdd4; }
+  & :is(.book, .pubs li, .rows li):nth-child(12n + 9) { --c: #5fa4f2; }
+  & :is(.book, .pubs li, .rows li):nth-child(12n + 10) { --c: #8d95f0; }
+  & :is(.book, .pubs li, .rows li):nth-child(12n + 11) { --c: #c58be0; }
+  & :is(.book, .pubs li, .rows li):nth-child(12n + 12) { --c: #f585b4; }
+
+  /* ---- head of the page ----------------------------------------------------- */
+  & .site-nav {
+    border: 0;
+  }
+  & .nav-inner {
+    max-width: none;
+    min-height: 5.6rem;
+    padding: 0.9rem var(--y-pad) 0.5rem max(var(--y-pad), var(--switch-room));
+  }
+  & .brand {
+    font-size: 1.7rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  & body:has(.hero) .brand {
+    display: none;
+  }
+  & body:has(.hero) .nav-inner {
+    justify-content: flex-end;
+  }
+  & .links {
+    gap: 0 1.8rem;
+  }
+  & .links a {
+    padding: 0.5rem 0;
+    font-size: 1.32rem;
+    font-weight: 450;
+  }
+  & .links a:hover {
+    color: #ffc940;
+  }
+  & .links a[aria-current] {
+    font-style: italic;
+    color: #ffc940;
+  }
+
+  /* ---- the shelf -------------------------------------------------------------- */
+  & .hero {
+    --p-h: min(calc(100svh - 7.4rem), 54vw, 900px); /* her height */
+    --p-w: calc(var(--p-h) * 0.6);
+    display: block;
+    position: relative;
+    height: calc(100svh - 5.6rem);
+    min-height: 620px;
+    max-height: 1060px;
+    background: none;
+    color: var(--text);
+    overflow: visible;
+    isolation: isolate;
+  }
+  & .hero-fx {
+    display: none;
+  }
+  & .hero-inner {
+    position: absolute;
+    left: var(--y-pad);
+    top: 0;
+    padding: 0;
+    border: 0;
+  }
+  & .hero h1 {
+    margin: 0;
+    font-size: min(10.6vw, 21svh, 11rem);
+    font-weight: 500;
+    line-height: 0.79;
+    letter-spacing: -0.045em;
+    color: var(--text);
+  }
+  & .hero h1 .n1,
+  & .hero h1 .n2 {
+    font-weight: 500;
+    color: inherit;
+  }
+  & .hero .role {
+    position: absolute;
+    left: 100%;
+    bottom: 0.55em;
+    width: max-content;
+    max-width: 9.5em;
+    margin-left: -0.6em;
+    font-size: clamp(1.15rem, 1.6vw, 1.55rem);
+    font-style: italic;
+    font-weight: 430;
+    line-height: 1.12;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-muted);
+  }
+  /* the board everything stands on */
+  & .hero::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 3;
+    height: 18px;
+    background: var(--board);
+    box-shadow: 0 22px 34px -8px rgba(20, 0, 8, 0.55);
+  }
+  & .hero-figure {
+    position: absolute;
+    left: auto;
+    right: calc(var(--y-pad) * 0.6);
+    bottom: 18px;
+    z-index: 2;
+    width: var(--p-w);
+    height: var(--p-h);
+    max-width: none;
+    aspect-ratio: auto;
+    background: url("/images/alma-y.webp") bottom center / contain no-repeat;
+  }
+  & .shelf {
+    position: absolute;
+    left: var(--y-pad);
+    right: calc(var(--p-w) + var(--y-pad) * 0.6 - 0.6rem);
+    bottom: 18px;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: calc(100% - 18px - min(10.6vw, 21svh, 11rem) * 1.72);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  & .book {
+    flex: calc(14 + var(--n)) 1 0;
+    min-width: 0;
+    height: 100%;
+  }
+  & .book:nth-child(3n + 1) {
+    height: 93%;
+  }
+  & .book:nth-child(5n + 3) {
+    height: 88%;
+  }
+  & .book:nth-child(7n + 5) {
+    height: 96%;
+  }
+  & .book a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    width: 100%;
+    height: 100%;
+    padding: 0.95rem 0 0.8rem;
+    writing-mode: vertical-rl;
+    text-orientation: sideways; /* or the apostrophe in "don't" stands upright */
+    border-radius: 2px 2px 0 0;
+    /* a spine is not flat: it falls away towards both joints */
+    background:
+      linear-gradient(to right, rgba(42, 5, 18, 0.26), rgba(42, 5, 18, 0) 9px calc(100% - 7px), rgba(42, 5, 18, 0.2)),
+      var(--c);
+    color: var(--cloth-deep);
+    text-decoration: none;
+    transition: transform 320ms cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+  & .book a:hover,
+  & .book a:focus-visible {
+    transform: translateY(-26px);
+  }
+  & .book a:focus-visible {
+    outline-color: #ffffff;
+    outline-offset: -5px;
+  }
+  & .book-title {
+    flex: 1 1 auto;
+    min-height: 0;
+    /* y.js steps this down where a spine is too narrow for its title */
+    font-size: calc((0.98rem + var(--n) * 0.036rem) * var(--fit, 1));
+    font-weight: 540;
+    line-height: 1.02;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  & .book-year {
+    flex: none;
+    padding-top: 0.6rem;
+    border-top: 1px solid currentColor;
+    font-size: 1rem;
+    line-height: 1.1;
+    font-weight: 540;
+  }
+
+  /* ---- welcome ------------------------------------------------------------------ */
+  & .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(2rem, 6vw, 7rem);
+    max-width: 1500px;
+    padding: clamp(6rem, 12vw, 10rem) var(--y-pad) 0;
+  }
+  & .intro > .lead {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    margin: 0;
+    font-size: clamp(3rem, 5.6vw, 5.6rem);
+    font-weight: 480;
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  & .intro > p:not(.lead) {
+    grid-column: 2;
+    max-width: 34em;
+    margin: 0 0 1.4rem;
+    font-size: clamp(1.35rem, 1.75vw, 1.62rem);
+    line-height: 1.42;
+    hanging-punctuation: first;
+  }
+  & .intro > p a,
+  & .prose a,
+  & .legal a,
+  & .preprint a,
+  & .meta a {
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: #ffc940;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.16em;
+  }
+  & .intro > p a:hover,
+  & .prose a:hover,
+  & .legal a:hover,
+  & .preprint a:hover,
+  & .meta a:hover {
+    color: #ffc940;
+  }
+  & .hl {
+    padding: 0;
+    background: none;
+    color: #ffc940;
+    font-style: italic;
+    white-space: normal;
+  }
+
+  /* the figure as a plate, its caption in the margin where notes belong */
+  & .stage,
+  & .field-caption {
+    display: none;
+  }
+  & .field {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(2rem, 6vw, 7rem);
+    align-items: end;
+    margin: clamp(4rem, 8vw, 7rem) 0 0;
+  }
+  & .field-frame {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 1.6rem 1.6rem 4.8rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--cloth-deep);
+  }
+  & .field figcaption {
+    grid-column: 1;
+    grid-row: 1;
+    max-width: 24em;
+    margin: 0;
+    font-size: 1.32rem;
+    font-style: italic;
+    line-height: 1.34;
+    color: var(--text);
+  }
+  & .field #cf-links {
+    stroke: #ffeaec;
+  }
+  & .field #cf-nodes circle {
+    stroke: none;
+  }
+  & .field #cf-nodes circle:nth-child(1) { fill: #ffffff; }
+  & .field #cf-nodes circle:nth-child(2) { fill: #ff9340; }
+  & .field #cf-nodes circle:nth-child(3) { fill: #ffb628; }
+  & .field #cf-nodes circle:nth-child(4) { fill: #f9dc3c; }
+  & .field #cf-nodes circle:nth-child(5) { fill: #bfd844; }
+  & .field #cf-nodes circle:nth-child(6) { fill: #6cc665; }
+  & .field #cf-nodes circle:nth-child(7) { fill: #2dbf9c; }
+  & .field #cf-nodes circle:nth-child(8) { fill: #3cbdd4; }
+  & .field #cf-nodes circle:nth-child(9) { fill: #5fa4f2; }
+  & .field #cf-nodes circle:nth-child(10) { fill: #8d95f0; }
+  & .field #cf-nodes circle:nth-child(11) { fill: #c58be0; }
+  & .field #cf-nodes circle:nth-child(12) { fill: #f585b4; }
+  & .field-controls {
+    left: 1.6rem;
+    bottom: 1.3rem;
+    gap: 1.4rem;
+  }
+  & .field-controls button,
+  & .filters button {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font-family: var(--font-sans);
+    font-size: 1.32rem;
+    font-weight: 450;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--text-muted);
+  }
+  & .field-controls button:hover,
+  & .filters button:hover {
+    color: var(--text);
+  }
+  & .field-controls button[aria-pressed="true"],
+  & .filters button[aria-pressed="true"] {
+    background: none;
+    font-style: italic;
+    color: #ffc940;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.25em;
+  }
+
+  /* two entries of an index, set as large as the page allows */
+  & .signposts {
+    grid-column: 1 / -1;
+    display: block;
+    margin: clamp(5rem, 10vw, 9rem) 0 0;
+    border-bottom: 1px solid var(--border);
+  }
+  & .signpost {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: 2rem;
+    padding: 0.7rem 0 1.5rem;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    color: var(--text);
+    transition: color 220ms ease;
+  }
+  & .signpost:hover {
+    color: #ffc940;
+    border-color: var(--border);
+  }
+  & .signpost h2 {
+    margin: 0;
+    font-size: clamp(3rem, 9vw, 9.2rem);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+  }
+  & .signpost .desc {
+    font-size: 1.32rem;
+    font-style: italic;
+    color: inherit;
+  }
+  & .connect {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 3.5rem;
+    margin-top: 1.8rem;
+  }
+  & .connect-card {
+    padding: 0.4rem 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--text);
+    transition: none;
+  }
+  & .connect-card:hover {
+    color: #ffc940;
+    transform: none;
+  }
+  & .badge {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 2px;
+    background: #5fa4f2;
+    color: var(--cloth-deep);
+    font-size: 1.3rem;
+    font-weight: 600;
+  }
+  & .connect:has(+ *) .badge,
+  & .connect-card + .connect-card .badge {
+    background: #ff9340;
+  }
+  & .connect-title {
+    font-size: 1.45rem;
+    font-weight: 500;
+  }
+  & .connect-desc {
+    font-size: 1.14rem;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  /* ---- inner pages ------------------------------------------------------------------ */
+  & .page {
+    max-width: 1500px;
+    padding: clamp(2rem, 5vw, 4.5rem) var(--y-pad) 0;
+  }
+  & .page > h1 {
+    max-width: 10em;
+    margin: 0 0 clamp(2.5rem, 5vw, 5rem);
+    font-size: clamp(3.8rem, 12vw, 12.5rem);
+    line-height: 0.82;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+  & .page .prose p,
+  & .page > .lead {
+    max-width: 33em;
+    margin: 0 0 1.3rem;
+    font-size: clamp(1.35rem, 1.75vw, 1.62rem);
+    line-height: 1.42;
+    color: var(--text);
+  }
+  & .page:has(.pubs) .prose,
+  & .page > .lead {
+    margin-left: calc((100% + clamp(2rem, 6vw, 7rem)) * 5 / 12);
+  }
+  & .section-heading,
+  & .group-head {
+    margin: clamp(5rem, 10vw, 9rem) 0 2rem;
+    padding: 1rem 0 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+    font-size: clamp(2.8rem, 6vw, 6rem);
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+  }
+
+  /* work in progress: loose sheets, not yet between covers */
+  & .wip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.1rem;
+    align-items: stretch;
+  }
+  & .wip li {
+    display: flex;
+    flex-direction: column;
+    min-height: 27rem;
+    padding: 1.3rem 1.3rem 1.4rem;
+    border: 0;
+    background: var(--sheet);
+    color: var(--cloth-deep);
+    box-shadow: 0 18px 30px -14px rgba(20, 0, 8, 0.6);
+  }
+  & .wip h3 {
+    order: -2;
+    margin: 0 0 1rem;
+    font-size: 1.68rem;
+    font-weight: 540;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+  }
+  & .wip .authors {
+    order: -1;
+    margin-bottom: 0.8rem;
+  }
+  & .status {
+    order: 1;
+    margin: auto 0 0 !important;
+    padding-top: 1rem;
+    font-size: 1.14rem;
+    font-style: italic;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #a3163c;
+  }
+  & .wip :is(.authors, .blurb, .preprint) {
+    font-size: 1.12rem;
+    line-height: 1.32;
+    color: var(--cloth-deep);
+  }
+  & .wip .authors strong {
+    color: inherit;
+  }
+  & .wip .preprint a {
+    text-decoration-color: #a3163c;
+  }
+  & .wip .preprint a:hover {
+    color: #a3163c;
+  }
+
+  /* the catalogue: the same books, taken down and laid next to their records */
+  & .pubs {
+    gap: 0;
+  }
+  & .pubs li {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 0 clamp(2rem, 6vw, 7rem);
+    padding: 0 0 0.35rem;
+    scroll-margin-top: 22vh;
+  }
+  & .year {
+    display: flex;
+    align-items: flex-end;
+    justify-self: end;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 24rem;
+    min-height: calc(3.9rem + var(--n) * 0.36rem);
+    height: 100%;
+    padding: 0.5rem 0.9rem 0.55rem;
+    border-radius: 0 2px 2px 0;
+    background:
+      linear-gradient(to bottom, rgba(42, 5, 18, 0.2), rgba(42, 5, 18, 0) 8px calc(100% - 7px), rgba(42, 5, 18, 0.22)),
+      var(--c);
+    color: var(--cloth-deep);
+    font-size: 1.32rem;
+    font-weight: 540;
+    letter-spacing: 0;
+    line-height: 1;
+  }
+  & .pubs li:nth-child(3n + 1) .year {
+    width: 94%;
+  }
+  & .pubs li:nth-child(5n + 3) .year {
+    width: 89%;
+  }
+  & .pubs li > div {
+    display: flex;
+    flex-direction: column;
+    padding: 0.3rem 0 1.7rem;
+  }
+  & .pub-title {
+    order: -1;
+    max-width: 24em;
+    margin: 0 0 0.55rem;
+    font-size: clamp(1.6rem, 2.3vw, 2.15rem);
+    font-weight: 500;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    text-wrap: pretty;
+  }
+  & .pubs li.is-here .pub-title {
+    color: var(--c);
+  }
+  & .pubs :is(.authors, .venue, .meta) {
+    max-width: 36em;
+    font-size: 1.14rem;
+    line-height: 1.36;
+    color: var(--text-muted);
+  }
+  & .pubs .venue {
+    font-style: italic;
+  }
+  & .pubs .meta a {
+    text-decoration-color: var(--c);
+  }
+
+  /* engagements: a lecture register */
+  & .filters {
+    gap: 0 2rem;
+    margin: 0;
+  }
+  & .count {
+    margin: 0.6rem 0 0;
+    font-size: 1.14rem;
+    font-style: italic;
+  }
+  & .group {
+    margin: 0;
+  }
+  & .group-head {
+    margin: clamp(4rem, 7vw, 6.5rem) 0 0;
+    padding: 0 0 1.4rem;
+    border: 0;
+  }
+  & .rows li,
+  & .rows li + li {
+    border-top: 1px solid var(--border);
+  }
+  & .rows li:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+  & .rows a {
+    grid-template-columns: 9.5rem minmax(0, 1fr) auto;
+    gap: 0 1.5rem;
+    margin: 0 calc(var(--y-pad) * -1);
+    padding: 1.1rem var(--y-pad) 1.5rem;
+    border-radius: 0;
+    color: var(--text);
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+  & .rows a:hover,
+  & .rows a:focus-visible {
+    background: var(--c);
+    color: var(--cloth-deep);
+  }
+  & .chip,
+  & .date,
+  & .outlet,
+  & .rows .role,
+  & .rows .org {
+    padding: 0;
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 450;
+    letter-spacing: 0;
+    line-height: 1.32;
+    text-transform: none;
+    color: inherit;
+  }
+  & .chip {
+    padding-top: 0.3rem;
+    color: var(--c);
+  }
+  & .rows a:hover .chip,
+  & .rows a:focus-visible .chip {
+    color: inherit;
+  }
+  & .rows .title {
+    max-width: 22em;
+    margin: 0.1rem 0 0.35rem;
+    font-size: clamp(1.9rem, 3.7vw, 3.6rem);
+    font-style: italic;
+    font-weight: 450;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  & .right {
+    padding-top: 0.3rem;
+  }
+  & .arrow {
+    color: inherit;
+    font-size: 1.2rem;
+  }
+
+  /* interest group: headings hang in the margin */
+  & .page:not(:has(.pubs)) .prose {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 0 clamp(2rem, 6vw, 7rem);
+  }
+  & .page:not(:has(.pubs)) .prose .lead {
+    grid-column: 2;
+    margin-bottom: 4rem;
+  }
+  & .prose h2 {
+    grid-column: 1;
+    margin: 0;
+    font-size: clamp(2.2rem, 3.8vw, 3.7rem);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+    color: #ffc940;
+  }
+  & .prose h2 + p {
+    grid-column: 2;
+    margin-bottom: 4rem !important;
+  }
+
+  /* contact */
+  & .list {
+    gap: 0;
+    margin-top: 4rem;
+  }
+  & .list li {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: baseline;
+    gap: 0 clamp(2rem, 6vw, 7rem);
+    padding: 0.9rem 0 1.2rem;
+    border: 0;
+    border-top: 1px solid var(--border);
+  }
+  & .k {
+    font-size: 1.32rem;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+  & .list a {
+    font-size: 1.7rem;
+    font-weight: 450;
+    color: var(--text);
+    text-align: left;
+  }
+  & .list a:hover {
+    color: #ffc940;
+  }
+  & .list li:first-child a {
+    font-size: clamp(2.4rem, 5.6vw, 5.4rem);
+    line-height: 0.95;
+    letter-spacing: -0.035em;
+  }
+  & .legal {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 0 clamp(2rem, 6vw, 7rem);
+    font-size: 1.24rem;
+    line-height: 1.42;
+  }
+  & .legal strong {
+    font-weight: 500;
+    font-style: italic;
+    color: var(--text-muted);
+  }
+
+  & .site-foot {
+    margin-top: clamp(6rem, 11vw, 10rem);
+    background: var(--cloth-deep);
+    color: var(--text);
+  }
+  & .foot-inner {
+    max-width: none;
+    padding: 2.2rem var(--y-pad);
+    font-size: 1.2rem;
+    color: var(--text);
+  }
+  & .foot-links a {
+    color: var(--text);
+  }
+  & .foot-links a:hover {
+    color: #ffc940;
+  }
+
+  /* ---- upright screens: the books are stacked, and she stands behind the pile ----------- */
+  @media (max-width: 1000px) {
+    & .nav-inner {
+      min-height: 0;
+      padding: 0.8rem var(--y-pad) 0.4rem;
+      gap: 0;
+    }
+    & body:has(.hero) .nav-inner {
+      justify-content: flex-start;
+    }
+    & .brand {
+      width: 100%;
+    }
+    & .links {
+      gap: 0 1.1rem;
+    }
+    & .links a {
+      font-size: 1.2rem;
+    }
+    & .hero {
+      --p-w: min(84vw, 460px);
+      display: flex;
+      flex-direction: column;
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      padding: 0.6rem 0 18px;
+    }
+    & .hero-inner {
+      position: static;
+      order: 0;
+      width: 100%;
+      margin: 0;
+      padding: 0 var(--y-pad);
+    }
+    & .hero h1 {
+      font-size: min(18.4vw, 9rem);
+      line-height: 0.84;
+    }
+    & .hero .role {
+      position: static;
+      width: auto;
+      max-width: none;
+      margin: 0.9rem 0 0;
+      font-size: 1.3rem;
+    }
+    & .hero-figure {
+      position: static;
+      order: 1;
+      align-self: center;
+      width: var(--p-w);
+      height: calc(var(--p-w) * 1.02);
+      margin: 0.8rem 0 0;
+      background-image: url("/images/alma-y-sm.webp");
+      background-position: top center;
+      background-size: 100% auto;
+    }
+    & .shelf {
+      position: relative;
+      inset: auto;
+      order: 2;
+      flex-direction: column;
+      align-items: flex-start;
+      height: auto;
+      padding: 0 var(--y-pad);
+    }
+    & .book,
+    & .book:nth-child(n) {
+      flex: none;
+      width: 100%;
+      height: auto;
+    }
+    & .book:nth-child(3n + 1) {
+      width: 95%;
+    }
+    & .book:nth-child(5n + 3) {
+      width: 90%;
+      margin-left: 6%;
+    }
+    & .book:nth-child(7n + 5) {
+      width: 97%;
+      margin-left: 3%;
+    }
+    & .book a {
+      min-height: calc(44px + var(--n) * 2px);
+      padding: 0.35rem 0.9rem 0.4rem;
+      writing-mode: horizontal-tb;
+      border-radius: 0 2px 2px 0;
+      background:
+        linear-gradient(to bottom, rgba(42, 5, 18, 0.2), rgba(42, 5, 18, 0) 7px calc(100% - 6px), rgba(42, 5, 18, 0.24)),
+        var(--c);
+    }
+    & .book a:hover,
+    & .book a:focus-visible {
+      transform: translateX(12px);
+    }
+    & .book-title {
+      font-size: 1.08rem;
+      line-height: 1.04;
+    }
+    & .book-year {
+      padding: 0 0 0 0.7rem;
+      border: 0;
+      border-left: 1px solid currentColor;
+      font-size: 1rem;
+    }
+    & .intro,
+    & .field,
+    & .page:not(:has(.pubs)) .prose,
+    & .legal {
+      display: block;
+    }
+    & .intro > .lead {
+      margin-bottom: 2rem;
+    }
+    & .field figcaption {
+      max-width: none;
+      margin-top: 1rem;
+    }
+    & .page:has(.pubs) .prose,
+    & .page > .lead {
+      margin-left: 0;
+    }
+    & .wip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    & .prose h2 {
+      margin: 2.4rem 0 0.6rem;
+    }
+    & .prose h2 + p {
+      margin-bottom: 0 !important;
+    }
+    & .page:not(:has(.pubs)) .prose .lead {
+      margin-bottom: 1rem;
+    }
+  }
+  @media (max-width: 700px) {
+    & .signpost {
+      display: block;
+      padding-bottom: 1.1rem;
+    }
+    & .signpost .desc {
+      margin-top: 0.6rem;
+    }
+    & .wip {
+      grid-template-columns: 1fr;
+    }
+    & .wip li {
+      min-height: 19rem;
+    }
+    & .pubs li {
+      display: block;
+      padding-bottom: 1.4rem;
+    }
+    & .year,
+    & .pubs li:nth-child(n) .year {
+      width: 100%;
+      max-width: none;
+      height: calc(2.6rem + var(--n) * 0.2rem);
+      min-height: 0;
+      margin-bottom: 0.7rem;
+    }
+    & .rows a {
+      grid-template-columns: 1fr auto;
+      gap: 0.2rem 1rem;
+    }
+    & .body {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+    & .chip,
+    & .right {
+      grid-row: 2;
+    }
+    & .list li {
+      display: block;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    & .book a,
+    & .rows a,
+    & .signpost {
+      transition: none;
+    }
+    & .book a:hover,
+    & .book a:focus-visible {
+      transform: none;
+    }
+  }
+}
+
+/* ---- the move: every book leaves the shelf and lands by its own record -------------- */
+@media (prefers-reduced-motion: no-preference) {
+  [data-version="y"] {
+    & .hero-figure {
+      view-transition-name: y-alma;
+    }
+    & :is(.book, .pubs li .year) {
+      view-transition-class: book;
+    }
+    & :is(.book:nth-child(1), .pubs li:nth-child(1) .year) { view-transition-name: book-1; }
+    & :is(.book:nth-child(2), .pubs li:nth-child(2) .year) { view-transition-name: book-2; }
+    & :is(.book:nth-child(3), .pubs li:nth-child(3) .year) { view-transition-name: book-3; }
+    & :is(.book:nth-child(4), .pubs li:nth-child(4) .year) { view-transition-name: book-4; }
+    & :is(.book:nth-child(5), .pubs li:nth-child(5) .year) { view-transition-name: book-5; }
+    & :is(.book:nth-child(6), .pubs li:nth-child(6) .year) { view-transition-name: book-6; }
+    & :is(.book:nth-child(7), .pubs li:nth-child(7) .year) { view-transition-name: book-7; }
+    & :is(.book:nth-child(8), .pubs li:nth-child(8) .year) { view-transition-name: book-8; }
+    & :is(.book:nth-child(9), .pubs li:nth-child(9) .year) { view-transition-name: book-9; }
+    & :is(.book:nth-child(10), .pubs li:nth-child(10) .year) { view-transition-name: book-10; }
+    & :is(.book:nth-child(11), .pubs li:nth-child(11) .year) { view-transition-name: book-11; }
+    & :is(.book:nth-child(12), .pubs li:nth-child(12) .year) { view-transition-name: book-12; }
+  }
+  html[data-version="y"][data-vswitch] :is(.book, .pubs li .year, .hero-figure) {
+    view-transition-name: none !important;
+  }
+  [data-version="y"]:not([data-vswitch])::view-transition-old(root) {
+    animation: vt-out 320ms ease both;
+  }
+  [data-version="y"]:not([data-vswitch])::view-transition-new(root) {
+    animation: vt-in 620ms 220ms ease both;
+  }
+  [data-version="y"]::view-transition-group(*.book) {
+    animation-duration: 1000ms;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.12, 1);
+  }
+  [data-version="y"]::view-transition-old(*.book),
+  [data-version="y"]::view-transition-new(*.book) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    overflow: clip;
+    mix-blend-mode: normal;
+  }
+  /* the lettering is gone before the book turns, so nothing gets stretched on the way:
+     what travels is the plain coloured block */
+  [data-version="y"]::view-transition-old(*.book) {
+    animation: vt-out 190ms ease both;
+  }
+  [data-version="y"]::view-transition-new(*.book) {
+    opacity: 1;
+    animation: none;
+  }
+}

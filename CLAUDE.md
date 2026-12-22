@@ -151,6 +151,42 @@ Rules that hold the set together:
 
 Fonts are self-hosted through `@fontsource` packages, so nothing is fetched from a CDN.
 
+### Four more versions: W, X, Y, Z
+
+A second, separate set, chosen with `?v=w|x|y|z`. It shares the pages and their content
+with A–I and nothing else, so either set can be worked on without touching the other:
+styles in `src/styles/v-w.css` … `v-z.css` and `wz.css`, scripts in `src/versions/`,
+markup in `src/components/wz/`. Same `:root[data-version="x"]:not(#_)` rule as A–D.
+
+- **W Blog** — a fixed panel with her portrait. It takes the color and the year of the entry
+  being read; on a page change only the right column moves. Familjen Grotesk, Literata.
+- **X Newspaper** — green newsprint (F already has the pink one), black-green ink, magenta
+  as the one spot color. The portrait is a line engraving made by
+  `node scripts/make-wz-images.mjs`; rerun it if `--ink` or `--light` changes. The front page
+  tears along the line break in "What pulls people apart, / what holds them together".
+  Pages turn.
+  Roboto Serif (a cut-down file in `src/fonts/`, headlines only), Newsreader.
+- **Y Academia** — her publications as books on a shelf, each spine as wide as its number of
+  authors. On the way to Research every book travels to its own entry. EB Garamond.
+- **Z Square** — a square from above, drawn in WebGL2 without a library. `z-places.js`
+  decides who stands where, `z.js` moves them, `z-render.js` draws. Groups next to
+  publications have exactly as many people as the paper has authors. Alma is the one in
+  red, and nobody else may wear red. Nothing is drawn while nobody moves.
+
+Things to know before changing them:
+
+- `WZ.astro` loads each version's script on demand; every module exports `start()` and
+  returns its teardown, called with `"switch"` or `"leave"` (page change).
+- The author count comes from the APA string (`wz/people.js`). Where APA shortens the list
+  with "…", set `people:` on the entry in `research.astro`.
+- `Shelf.astro` and `Stream.astro` read the publications exported by `research.astro` and
+  `src/data/engagements.ts`, so a new entry shows up in all four versions by itself.
+- Z falls back to a plain poster and no crowd without WebGL2 (`data-flat`).
+- No scroll fade-ins in this set, on purpose. No small label above a title either: outlet,
+  format, status and date follow it, as in F–I.
+- Thirteen letters fit beside the site name only from 1361px up; below that the switch sits
+  at the foot. `--switch-room` in `wz.css` keeps W–Z's own header clear of it.
+
 ### Motion and interaction
 
 Visual language borrows from Ines Montani: a yellow marker highlight (`.hl`), hand-drawn

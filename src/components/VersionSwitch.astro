@@ -1,5 +1,5 @@
 ---
-// Nine presentations of the same content, switched live. State lives in the URL
+// Thirteen presentations of the same content, switched live. State lives in the URL
 // (?v=b), never in storage, so a link can be shared and nothing is written to the
 // visitor's device.
 const versions = [
@@ -12,6 +12,10 @@ const versions = [
   { key: "g", name: "Fridge door" },
   { key: "h", name: "Table" },
   { key: "i", name: "Overlap" },
+  { key: "w", name: "Blog" },
+  { key: "x", name: "Newspaper" },
+  { key: "y", name: "Academia" },
+  { key: "z", name: "Square" },
 ];
 ---
 
@@ -33,7 +37,7 @@ const versions = [
     if (window.__vswitchReady) return;
     window.__vswitchReady = true;
 
-    const KEYS = ["a", "b", "c", "d", "e", "f", "g", "h", "i"];
+    const KEYS = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "w", "x", "y", "z"];
     const root = document.documentElement;
     const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -102,8 +106,8 @@ const versions = [
     z-index: 60;
     display: flex;
     align-items: center;
-    gap: 2px;
-    padding: 3px;
+    gap: 1px;
+    padding: 5px;
     border-radius: 999px;
     background: var(--surface);
     border: 1px solid var(--border);
@@ -114,9 +118,11 @@ const versions = [
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    min-width: 1.9rem;
-    height: 1.9rem;
-    padding: 0 0.45rem;
+    /* thirteen in one row: narrow enough to end before the site name, and on a phone
+       they share the width there is */
+    min-width: min(1.56rem, (100vw - 2.2rem) / 13);
+    height: 1.56rem;
+    padding: 0;
     justify-content: center;
     border: 0;
     border-radius: 999px;
@@ -155,8 +161,8 @@ const versions = [
     outline-offset: 2px;
   }
 
-  /* nine letters no longer fit beside the site name below this width */
-  @media (max-width: 1280px) {
+  /* thirteen letters no longer fit beside the site name below this width */
+  @media (max-width: 1360px) {
     .vswitch {
       top: auto;
       bottom: 0.7rem;

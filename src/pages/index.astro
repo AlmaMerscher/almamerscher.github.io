@@ -2,6 +2,8 @@
 import Layout from "../layouts/Layout.astro";
 import ScrollField from "../components/ScrollField.astro";
 import ConnectionField from "../components/ConnectionField.astro";
+import HeroExtras from "../components/HeroExtras.astro";
+import HomeExtras from "../components/HomeExtras.astro";
 
 // the role line rises word by word; delays are computed, not hand-written
 const roleWords = "Social Psychology Researcher & Speaker".split(" ");
@@ -22,6 +24,9 @@ const roleWords = "Social Psychology Researcher & Speaker".split(" ");
       {/* B draws a scanpath over the face here: same 640×802 frame as the photo */}
       <svg class="gaze" viewBox="0 0 640 802" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg>
     </div>
+
+    {/* Drawn parts of versions F–I. Hidden in A–E. */}
+    <HeroExtras />
 
     <div class="hero-inner">
       <h1>
@@ -81,6 +86,9 @@ const roleWords = "Social Psychology Researcher & Speaker".split(" ");
         <p class="desc">Where to hear or read me next.</p>
       </a>
     </div>
+
+    {/* Real entries from Research and Engagements, for F–I. Hidden in A–E. */}
+    <HomeExtras />
 
     <div class="connect" data-reveal style="--reveal-delay:80ms">
       <a

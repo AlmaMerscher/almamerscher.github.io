@@ -1,0 +1,32 @@
+---
+import Stitch from "./Stitch.astro";
+// Everything here is decoration, hidden from assistive tech and from versions A–E.
+// Pictures are CSS backgrounds in the version files, so only the active version's load.
+---
+
+{/* G — two more instant photos for the fridge door */}
+<div class="x x-snaps" aria-hidden="true">
+  <div class="snap snap-half"><i></i></div>
+  <div class="snap snap-hands"><i></i></div>
+</div>
+
+{/* H — the name stitched into the cloth, and what stands on the table */}
+<div class="x x-cloth" aria-hidden="true">
+  <Stitch lines={["ALMA-SOPHIA", "MERSCHER"]} class="st-name" />
+</div>
+<div class="x x-ware" aria-hidden="true">
+  <svg class="fork" viewBox="0 0 40 300">
+    <path d="M9 6V70Q9 96 17 101V286Q17 294 20 294T23 286V101Q31 96 31 70V6L28 5L26 66H23L21.5 4H18.5L17 66H14L12 5Z" />
+  </svg>
+  <svg class="knife" viewBox="0 0 40 300">
+    <path d="M15 292Q14 150 15 6Q31 34 28 160H24V290Q20 297 15 292Z" />
+  </svg>
+  <span class="glass glass-a"></span>
+  <span class="glass glass-b"></span>
+</div>
+
+{/* I — the role, one half on each side of her. The full line stays in the heading block. */}
+<div class="x x-halves" aria-hidden="true">
+  <span>Social Psychology Researcher</span>
+  <span>&amp; Speaker</span>
+</div>

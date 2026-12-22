@@ -1,0 +1,74 @@
+---
+// Counted cross-stitch, drawn at build time. Each "#" in a letter is one stitch: an
+// under-thread and an over-thread, each pulled slightly differently, the way hand
+// stitching never lands twice on the same spot. Used by version H.
+interface Props {
+  lines?: string[];
+  people?: number;
+  class?: string;
+}
+const { lines = [], people = 0, class: cls = "" } = Astro.props;
+
+const GLYPHS: Record<string, string[]> = {
+  A: [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+  L: ["#....", "#....", "#....", "#....", "#....", "#....", "#####"],
+  M: ["#...#", "##.##", "#.#.#", "#.#.#", "#...#", "#...#", "#...#"],
+  S: [".####", "#....", "#....", ".###.", "....#", "....#", "####."],
+  O: [".###.", "#...#", "#...#", "#...#", "#...#", "#...#", ".###."],
+  P: ["####.", "#...#", "#...#", "####.", "#....", "#....", "#...."],
+  H: ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
+  I: ["###", ".#.", ".#.", ".#.", ".#.", ".#.", "###"],
+  E: ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
+  R: ["####.", "#...#", "#...#", "####.", "#.#..", "#..#.", "#...#"],
+  C: [".####", "#....", "#....", "#....", "#....", "#....", ".####"],
+  "-": ["...", "...", "...", "###", "...", "...", "..."],
+};
+// arms reach the edge of the cell, so neighbours hold hands
+const PERSON = ["..###..", "..###..", "...#...", "#######", "..###..", "..###..", "..#.#..", "..#.#.."];
+
+let seed = 1907;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5) * 1.5;
+const n = (v: number) => v.toFixed(1);
+
+const threads = (rows: string[], ox: number, oy: number) => {
+  let under = "", over = "";
+  rows.forEach((row, y) =>
+    [...row].forEach((c, x) => {
+      if (c !== "#") return;
+      const X = (ox + x) * 10, Y = (oy + y) * 10;
+      under += `M${n(X + 1.2 + rnd())} ${n(Y + 8.8 + rnd())}L${n(X + 8.8 + rnd())} ${n(Y + 1.2 + rnd())}`;
+      over += `M${n(X + 1.2 + rnd())} ${n(Y + 1.2 + rnd())}L${n(X + 8.8 + rnd())} ${n(Y + 8.8 + rnd())}`;
+    })
+  );
+  return { under, over };
+};
+
+const parts: { under: string; over: string; k: string }[] = [];
+let cols = 0, rows = 0;
+lines.forEach((line, li) => {
+  let x = 0;
+  [...line].forEach((ch) => {
+    const g = GLYPHS[ch];
+    parts.push({ ...threads(g, x, li * 10), k: `l${li}` });
+    x += g[0].length + 1;
+  });
+  cols = Math.max(cols, x - 1);
+  rows = li * 10 + 7;
+});
+for (let i = 0; i < people; i++) {
+  parts.push({ ...threads(PERSON, i * 7, 0), k: `p p${i % 4}` });
+  cols = (i + 1) * 7;
+  rows = 8;
+}
+---
+
+<svg class:list={["stitch", cls]} viewBox={`-2 -2 ${cols * 10 + 4} ${rows * 10 + 4}`} style={`--cols:${cols}`} aria-hidden="true">
+  {
+    parts.map((p, i) => (
+      <g class={p.k} style={`--i:${i}`}>
+        <path class="u" d={p.under} />
+        <path class="o" d={p.over} />
+      </g>
+    ))
+  }
+</svg>

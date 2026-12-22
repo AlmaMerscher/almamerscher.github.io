@@ -1,0 +1,42 @@
+---
+import { engagements } from "../data/engagements";
+import { inProgress } from "../data/in-progress";
+import Stitch from "./Stitch.astro";
+
+// A handful for the front page, one per kind of appearance. Titles, outlets and dates
+// come straight from the data files; no wording is added here.
+const PICKS = ["Volkswagen Foundation", "Münchner Merkur", "Deutschlandfunk", "GEO", "Bundeszentrale für politische Bildung"];
+const picked = PICKS.map((name) => engagements.find((e) => (e.outlet ?? e.org) === name)!);
+---
+
+<div class="x x-work">
+  <ul>
+    {
+      inProgress.map((p) => (
+        <li>
+          <a href="/research">
+            <span class="t">{p.title}</span>
+            <span class="s">{p.status}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+<div class="x x-dates">
+  <ul>
+    {
+      picked.map((e) => (
+        <li>
+          <a href={e.url} target="_blank" rel="noopener">
+            <span class="t" lang="de">{e.title}</span>
+            <span class="s"><span lang="de">{e.outlet ?? e.org}</span>{e.date && <span class="d">{e.date}</span>}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+<div class="x x-hem" aria-hidden="true">
+  <Stitch people={16} class="st-people" />
+</div>

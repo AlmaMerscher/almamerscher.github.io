@@ -1,0 +1,864 @@
+/* ===========================================================================
+   H — TABLE
+   Eating together is one of the plainest measures of connection there is. The
+   page is a long table seen from above: checked cloth, tiled floor, plates and
+   menu cards with the content on them, and chairs along both sides that pull
+   in as you come past (VersionFX2). The name and the row of people holding
+   hands are counted cross-stitch, sewn on the check like on any picnic cloth.
+   =========================================================================== */
+:root[data-version="h"]:not(#_) {
+  --cobalt: #18348f;
+  --thread: #cf1f2e;
+  --cloth: #ffffff;
+  --check: rgba(66, 140, 222, 0.42);
+  --tile-a: #b5492d;
+  --tile-b: #a6402a;
+  --china: #fdfefe;
+  --napkin: #ffd23c;
+  --ink: #1b1f3a;
+
+  --bg: var(--tile-a);
+  --surface: #ffffff;
+  --surface-hover: #e8f1fb;
+  --text: var(--ink);
+  --text-muted: #434a70;
+  --border: rgba(24, 52, 143, 0.35);
+  --teal: transparent;
+  --teal-deep: #3a130c;
+  --on-teal: var(--ink);
+  --on-teal-muted: var(--ink);
+  --foot-text: #ffd9c9;
+  --accent: var(--thread);
+  --accent-deep: var(--cobalt);
+  --on-accent: #ffffff;
+  --marker: #ffe177;
+  --on-marker: var(--ink);
+  --mustard: var(--napkin);
+  --cat-1: var(--cobalt);
+  --cat-2: var(--cobalt);
+  --cat-3: var(--cobalt);
+
+  --font-sans: "Alegreya Sans", Candara, sans-serif;
+  --font-serif: "Caprasimo", "Cooper Black", serif;
+  --font-display: "Caprasimo", "Cooper Black", serif;
+
+  /* one stitch; the check is four stitches wide, so the sewing sits on the weave */
+  --st: clamp(5px, 0.67vw, 10px);
+  --floor: clamp(58px, 9vw, 150px); /* bare floor on each side, where the chairs stand */
+  --shadow: 0 1px 2px rgba(20, 30, 80, 0.3), 0 8px 16px -6px rgba(20, 30, 80, 0.42);
+
+  overflow-x: clip;
+
+  & body {
+    font-size: 1.13rem;
+    line-height: 1.5;
+    background: repeating-conic-gradient(var(--tile-a) 0 25%, var(--tile-b) 0 50%) 50% 0 / 128px 128px;
+  }
+  & h1,
+  & h2,
+  & h3 {
+    font-weight: 400;
+  }
+
+  /* ---- nav: lettering on the floor tiles -------------------------------- */
+  & .site-nav {
+    border: 0;
+    color: #fff4ee;
+  }
+  & .nav-inner {
+    max-width: none;
+    justify-content: flex-end;
+    padding: 1.3rem var(--floor) 1.5rem;
+    font-size: 1.12rem;
+  }
+  & .brand {
+    display: none;
+  }
+  & .links a {
+    font-weight: 700;
+  }
+  & .links a:hover {
+    color: var(--napkin);
+  }
+
+  /* ---- the cloth --------------------------------------------------------- */
+  & main {
+    position: relative;
+    isolation: isolate;
+    width: calc(100% - 2 * var(--floor));
+    max-width: 1320px;
+    margin: 0 auto;
+    padding-bottom: 5rem;
+  }
+  & main::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, var(--check) 50%, transparent 50%) 0 0 / calc(var(--st) * 8) 100%,
+      linear-gradient(var(--check) 50%, transparent 50%) 0 0 / 100% calc(var(--st) * 8),
+      var(--cloth);
+    box-shadow: 0 6px 18px rgba(40, 8, 0, 0.45);
+  }
+  /* spans the window, so a chair standing back is cut at the edge instead of widening the page */
+  & .chairs {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: -2;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  & .chair {
+    position: absolute;
+    width: 128px;
+    height: 132px;
+    translate: var(--cx, 0) 0;
+    border-radius: 26px;
+    background: var(--seat);
+    box-shadow:
+      inset 0 0 0 7px rgba(0, 0, 0, 0.13),
+      0 10px 16px rgba(40, 8, 0, 0.42);
+  }
+  /* the back rest, on the side away from the table */
+  & .chair::after {
+    content: "";
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    width: 20px;
+    border-radius: 12px;
+    background: var(--seat);
+    box-shadow:
+      inset 0 0 0 3px rgba(0, 0, 0, 0.2),
+      0 3px 5px rgba(40, 8, 0, 0.4);
+  }
+  & .chair.left {
+    left: calc(var(--edge) - 64px);
+  }
+  & .chair.left::after {
+    left: -4px;
+  }
+  & .chair.right {
+    right: calc(var(--edge) - 64px);
+  }
+  & .chair.right::after {
+    right: -4px;
+  }
+
+  /* ---- hero: the place that is laid ---------------------------------------- */
+  & .hero {
+    display: grid;
+    grid-template-columns: 40% 1fr;
+    align-items: center;
+    height: clamp(560px, calc(100svh - 5rem), 800px);
+    padding: 0 4%;
+    overflow: visible;
+    background: none;
+  }
+  & .hero-figure {
+    position: relative;
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: center;
+    left: auto;
+    bottom: auto;
+    width: min(24.5vw, 370px);
+    height: auto;
+    max-width: none;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: url("/images/alma-h.webp") 50% 100% / 82% auto no-repeat, var(--china);
+    /* glaze: rim line, band, well */
+    box-shadow:
+      inset 0 0 0 5px var(--cobalt),
+      inset 0 0 0 9px var(--china),
+      inset 0 0 0 11px var(--cobalt),
+      0 0 0 34px var(--china),
+      0 0 0 37px var(--cobalt),
+      0 0 0 42px var(--china),
+      2px 22px 34px 34px rgba(20, 30, 80, 0.36);
+  }
+  /* the painted rim: small people again, as dots and arcs would be on china */
+  & .hero-figure::after {
+    content: "";
+    position: absolute;
+    inset: -30px;
+    border-radius: 50%;
+    border: 13px dotted var(--cobalt);
+    opacity: 0.9;
+    pointer-events: none;
+  }
+  & .hero-inner {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    justify-self: center;
+    padding: calc(var(--st) * 23) 0 0;
+    border: 0;
+    z-index: 2;
+  }
+  /* the sewn name replaces it for the eye; the heading stays for everyone else */
+  & .hero h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  & .x-cloth {
+    display: block;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    justify-self: end;
+    translate: 0 -34%;
+  }
+  & .st-name {
+    display: block;
+    width: calc(var(--cols) * var(--st));
+    height: auto;
+    overflow: visible;
+  }
+  & .stitch path {
+    fill: none;
+    stroke-width: 3.9;
+    stroke-linecap: round;
+  }
+  & .stitch .u {
+    stroke: color-mix(in srgb, var(--tc, var(--thread)) 74%, black);
+  }
+  & .stitch .o {
+    stroke: var(--tc, var(--thread));
+  }
+  & .stitch .l1 {
+    --tc: var(--cobalt);
+  }
+  & .stitch .p1 { --tc: var(--cobalt); }
+  & .stitch .p2 { --tc: #e08a00; }
+  & .stitch .p3 { --tc: #1d7a4c; }
+
+  & .hero .role {
+    background: var(--napkin);
+    outline: 2px dashed rgba(27, 31, 58, 0.45);
+    outline-offset: -9px;
+    box-shadow: var(--shadow);
+    rotate: -2deg;
+    padding: 1.35rem 1.8rem 1.4rem;
+    max-width: 23rem;
+    font-size: clamp(1.25rem, 1.75vw, 1.7rem);
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.15;
+    text-transform: none;
+    color: var(--ink);
+  }
+  & .scroll-cue {
+    display: none;
+  }
+
+  /* cutlery and glasses */
+  & .x-ware {
+    display: contents;
+  }
+  & :is(.fork, .knife) {
+    position: absolute;
+    top: 50%;
+    width: clamp(20px, 2.4vw, 34px);
+    translate: 0 -50%;
+    overflow: visible;
+    filter: drop-shadow(2px 5px 3px rgba(20, 30, 80, 0.4));
+  }
+  & :is(.fork, .knife) path {
+    fill: #dfe5ea;
+    stroke: #8794a1;
+    stroke-width: 1.2;
+  }
+  & .fork {
+    left: 0.9%;
+  }
+  & .knife {
+    left: 42.3%;
+  }
+  & .glass {
+    position: absolute;
+    width: clamp(74px, 7.5vw, 108px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 5px solid rgba(255, 255, 255, 0.85);
+    background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.75) 0 7%, transparent 16%), var(--drink);
+    box-shadow:
+      0 0 0 1.5px rgba(24, 52, 143, 0.3),
+      inset 0 0 0 5px rgba(255, 255, 255, 0.4),
+      6px 12px 14px rgba(20, 30, 80, 0.32);
+  }
+  & .glass-a {
+    --drink: #9c1230;
+    left: 40%;
+    top: 5%;
+  }
+  & .glass-b {
+    --drink: #f39a1f;
+    right: 5%;
+    bottom: 6%;
+  }
+
+  /* ---- what is on the table ------------------------------------------------- */
+  & .intro {
+    max-width: none;
+    padding: 1rem 5% 0;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 3.4rem 2.4rem;
+    align-items: start;
+  }
+  & .intro > p {
+    margin: 0;
+  }
+  & .intro > .lead,
+  & .signpost {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    aspect-ratio: 1;
+    border: 0;
+    border-radius: 50%;
+    background: var(--china);
+    box-shadow:
+      inset 0 0 0 6px var(--rim, var(--cobalt)),
+      inset 0 0 0 26px var(--china),
+      inset 0 0 0 28px color-mix(in srgb, var(--rim, var(--cobalt)) 45%, white),
+      2px 16px 24px -4px rgba(20, 30, 80, 0.42);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  & .intro > .lead {
+    grid-column: 1 / 5;
+    max-width: 330px;
+    padding: 0 3.4rem;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1.12;
+    color: var(--cobalt);
+  }
+  & .intro > .lead + p {
+    grid-column: 5 / 13;
+    background: var(--china);
+    box-shadow: var(--shadow);
+    padding: 2.6rem 3rem 2.8rem;
+    font-size: 1.24rem;
+    line-height: 1.5;
+    rotate: 0.6deg;
+  }
+  & .intro > .lead + p + p {
+    grid-column: 1 / 9;
+    background: var(--napkin);
+    outline: 2px dashed rgba(27, 31, 58, 0.45);
+    outline-offset: -11px;
+    box-shadow: var(--shadow);
+    padding: 2.6rem 2.9rem;
+    font-size: 1.18rem;
+    rotate: -1deg;
+  }
+  & .hl {
+    white-space: normal;
+    border-radius: 0;
+  }
+  & .squiggle {
+    background-image: none;
+    padding: 0;
+  }
+  & .intro > p a {
+    color: var(--cobalt);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+
+  & .signposts {
+    display: contents;
+  }
+  & .signpost {
+    max-width: 360px;
+    padding: 0 3rem;
+    transition: rotate 700ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  & .signpost:first-child {
+    --rim: var(--thread);
+    grid-column: 9 / 13;
+    grid-row: 2;
+    justify-self: center;
+    align-self: center;
+  }
+  & .signpost:last-child {
+    --rim: #1d7a4c;
+    grid-column: 1 / 5;
+    grid-row: 4;
+  }
+  & .signpost h2 {
+    font-size: clamp(1.6rem, 2.5vw, 2.3rem);
+    line-height: 1;
+    color: var(--rim);
+  }
+  & .signpost .desc {
+    font-size: 1.08rem;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+  & .signpost:hover {
+    rotate: -5deg;
+  }
+  & .signpost:hover h2 {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 4px;
+  }
+
+  & :is(.x-work, .x-dates) {
+    display: block;
+    background: var(--china);
+    box-shadow: var(--shadow);
+    padding: 1.6rem 2.6rem;
+  }
+  & .x-work {
+    grid-column: 3 / 13;
+    grid-row: 3;
+    rotate: 0.5deg;
+  }
+  & .x-dates {
+    grid-column: 5 / 13;
+    grid-row: 4;
+    rotate: -0.6deg;
+  }
+  & :is(.x-work, .x-dates) ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  & .intro :is(.x-work, .x-dates) a {
+    display: block;
+    padding: 0.8rem 0;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  & :is(.x-work, .x-dates) .t {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.26rem;
+    line-height: 1.18;
+    color: var(--cobalt);
+  }
+  & :is(.x-work, .x-dates) a:hover .t {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  & :is(.x-work, .x-dates) .s {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+    margin-top: 0.15rem;
+  }
+
+  /* the sewn row of people, all the way across the cloth */
+  & .x-hem {
+    display: block;
+    grid-column: 1 / -1;
+    margin: 1.5rem -5.5%;
+    overflow: hidden;
+  }
+  & .st-people {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* place cards */
+  & .connect {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.4rem;
+    margin: 0;
+    padding: 0 6%;
+  }
+  & .intro .connect-card {
+    justify-content: center;
+    text-align: center;
+    background: linear-gradient(#e6ecf5 0 3rem, #bccbe2 3rem calc(3rem + 2px), var(--china) 0);
+    border: 0;
+    border-radius: 2px;
+    box-shadow: var(--shadow);
+    padding: 4.7rem 1.4rem 1.7rem;
+    text-decoration: none;
+    rotate: -1.4deg;
+  }
+  & .intro .connect-card:last-child {
+    rotate: 1.2deg;
+  }
+  & .connect-card:hover {
+    transform: translateY(-4px);
+  }
+  & .badge {
+    display: none;
+  }
+  & .connect-title {
+    font-weight: 400;
+    font-size: clamp(1.3rem, 2.1vw, 1.9rem);
+    line-height: 1.05;
+    color: var(--thread);
+  }
+  & .connect-desc {
+    font-size: 1.05rem;
+    color: var(--ink);
+    margin-top: 0.3rem;
+  }
+
+  /* ---- subpages: the menu ------------------------------------------------------ */
+  & .page {
+    max-width: none;
+    padding: 4.5rem 7% 2rem;
+  }
+  & .page > h1 {
+    display: table;
+    background: var(--napkin);
+    outline: 2px dashed rgba(27, 31, 58, 0.45);
+    outline-offset: -12px;
+    box-shadow: var(--shadow);
+    rotate: -1.5deg;
+    padding: 2.4rem 3rem 2.6rem;
+    margin: 0 0 3.4rem;
+    max-width: min(100%, 15em);
+    font-size: clamp(2.4rem, 5.4vw, 5rem);
+    line-height: 0.98;
+    color: var(--ink);
+  }
+  & :is(.page > .prose, .wip, .pubs, .rows, .page > .list, .legal) {
+    background: var(--china);
+    box-shadow: var(--shadow);
+    padding: 2.6rem clamp(1.4rem, 5vw, 4rem);
+  }
+  & .page > .prose {
+    max-width: 850px;
+    margin-left: auto;
+    font-size: 1.2rem;
+    line-height: 1.55;
+  }
+  & .prose .lead {
+    font-size: 1.24rem;
+  }
+  & .prose h2 {
+    font-size: 1.9rem;
+    color: var(--thread);
+    margin: 2rem 0 0.4rem;
+  }
+  & .section-heading,
+  & .group-head {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: min(270px, 62vw);
+    aspect-ratio: 1;
+    margin: 3.6rem auto -3.4rem 0;
+    padding: 0 2.6rem;
+    position: relative;
+    z-index: 2;
+    border: 0;
+    border-radius: 50%;
+    background: var(--china);
+    box-shadow:
+      inset 0 0 0 6px var(--cobalt),
+      inset 0 0 0 24px var(--china),
+      inset 0 0 0 26px color-mix(in srgb, var(--cobalt) 45%, white),
+      2px 16px 24px -4px rgba(20, 30, 80, 0.45);
+    font-size: 1.65rem;
+    line-height: 1;
+    color: var(--cobalt);
+  }
+  & .page :is(.wip, .pubs, .rows, .legal) {
+    padding-top: 5.4rem;
+  }
+  & .wip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.2rem 3rem;
+  }
+  & .wip li {
+    border: 0;
+    padding: 0;
+  }
+  & .wip h3,
+  & .pub-title,
+  & .title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.3rem;
+    line-height: 1.16;
+    color: var(--cobalt);
+  }
+  & .status {
+    font-size: 1.02rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--thread);
+  }
+  & .page :is(.authors, .blurb, .preprint, .venue, .meta) {
+    font-size: 1.05rem;
+    line-height: 1.42;
+  }
+  & .pubs {
+    gap: 1.9rem;
+  }
+  & .pubs li {
+    grid-template-columns: 5.6rem 1fr;
+  }
+  & .year {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.55rem;
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--thread);
+  }
+  & .pubs li.yr-same .year {
+    visibility: hidden;
+  }
+
+  & .filters {
+    margin-top: 0;
+  }
+  & .filters button {
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--cobalt);
+    background: var(--china);
+    border: 2px solid var(--cobalt);
+    padding: 0.4rem 1.1rem 0.45rem;
+  }
+  & .filters button[aria-pressed="true"] {
+    background: var(--cobalt);
+    border-color: var(--cobalt);
+    color: #ffffff;
+  }
+  & .count {
+    display: table;
+    background: var(--china);
+    padding: 0.1rem 0.6rem;
+    font-size: 1.05rem;
+    color: var(--ink);
+  }
+  & .rows li + li {
+    border: 0;
+  }
+  & .rows a {
+    grid-template-columns: 1fr auto;
+    gap: 0 2rem;
+    padding: 0.95rem 0.8rem;
+  }
+  & .chip {
+    display: none;
+  }
+  & .outlet {
+    font-size: 1.05rem;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--thread);
+    order: 1;
+  }
+  & .body > * {
+    order: 2;
+  }
+  & .title {
+    order: 0;
+  }
+  & .rows a:hover .title {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
+  & .rows a:hover {
+    background: none;
+  }
+  & .rows :is(.role, .org) {
+    font-family: var(--font-sans);
+    font-size: 1.05rem;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  & .date {
+    font-size: 1.05rem;
+    color: var(--ink);
+  }
+  & .arrow {
+    display: none;
+  }
+  & .page > .lead {
+    display: table;
+    background: var(--china);
+    box-shadow: var(--shadow);
+    max-width: 36rem;
+    padding: 1.6rem 2rem;
+    font-size: 1.24rem;
+    color: var(--ink);
+  }
+  & .k {
+    font-size: 1.08rem;
+  }
+  & .list a {
+    font-weight: 700;
+  }
+  & .legal {
+    font-size: 1.08rem;
+    max-width: 680px;
+  }
+  & .site-foot {
+    margin-top: 0;
+    position: relative;
+  }
+  & .foot-inner {
+    font-size: 1.05rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* sewn in letter by letter */
+    & .stitch g {
+      opacity: 0;
+      animation: h-sew 260ms linear forwards;
+      animation-delay: calc(200ms + var(--i) * 85ms);
+    }
+    & .x-hem .stitch g {
+      animation: none;
+      opacity: var(--sewn, 1);
+      transition: opacity 260ms linear;
+      transition-delay: calc(var(--i) * 70ms);
+    }
+  }
+
+  @media (max-width: 1000px) {
+    --floor: 26px;
+    --st: min(calc((100vw - 90px) / 68), 9px);
+    & .nav-inner {
+      justify-content: flex-start;
+    }
+    & .hero {
+      display: flex;
+      flex-direction: column;
+      height: auto;
+      padding: 2.6rem 1rem 0;
+    }
+    & .x-cloth {
+      translate: none;
+    }
+    & .st-name {
+      width: calc(100vw - 90px);
+      max-width: 620px;
+    }
+    & .hero-inner {
+      padding: 0;
+      margin: 0 0 1rem;
+    }
+    & .hero .role {
+      margin-top: 1.6rem;
+      padding: 1.2rem 1.5rem;
+    }
+    & .x-cloth { order: 0; }
+    & .hero-figure {
+      order: 3;
+      align-self: center;
+      width: min(62vw, 380px);
+      margin: 3.6rem 0 4rem;
+      box-shadow:
+        inset 0 0 0 4px var(--cobalt),
+        inset 0 0 0 7px var(--china),
+        inset 0 0 0 9px var(--cobalt),
+        0 0 0 24px var(--china),
+        0 0 0 27px var(--cobalt),
+        0 0 0 31px var(--china),
+        2px 16px 24px 24px rgba(20, 30, 80, 0.36);
+    }
+    & .hero-figure::after {
+      inset: -21px;
+      border-width: 9px;
+    }
+    & :is(.fork, .knife, .glass) {
+      display: none;
+    }
+    & .intro {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 2.2rem;
+      padding: 1rem 1rem 0;
+    }
+    & .intro > .lead {
+      align-self: flex-start;
+      max-width: 270px;
+      padding: 0 2.6rem;
+      font-size: 1.3rem;
+    }
+    & .intro > .lead + p,
+    & .intro > .lead + p + p {
+      padding: 1.7rem 1.5rem;
+      font-size: 1.14rem;
+    }
+    & .signpost {
+      width: 74vw;
+      max-width: 310px;
+      align-self: center;
+      padding: 0 2.6rem;
+    }
+    & .signpost:first-child { order: 1; }
+    & .x-work { order: 2; }
+    & .signpost:last-child { order: 3; }
+    & .x-dates { order: 4; }
+    & .x-hem { order: 5; margin-inline: -1rem; }
+    & .st-people { width: max(100%, 860px); }
+    & .connect { order: 6; padding: 0; grid-template-columns: 1fr; }
+    & :is(.x-work, .x-dates) {
+      padding: 1rem 1.5rem;
+    }
+    & .page {
+      padding: 2.4rem 1rem 1rem;
+    }
+    & .page > h1 {
+      padding: 1.8rem 1.7rem;
+    }
+    & .wip {
+      grid-template-columns: 1fr;
+    }
+    & .list a {
+      text-align: left;
+    }
+  }
+  @media (max-width: 520px) {
+    & .pubs li {
+      grid-template-columns: 1fr;
+    }
+    & .year {
+      margin-bottom: 0.3rem;
+    }
+    & .pubs li.yr-same .year {
+      display: none;
+    }
+    & .rows a {
+      grid-template-columns: 1fr;
+    }
+    & .right {
+      grid-column: 1;
+      grid-row: auto;
+    }
+  }
+}
+@keyframes h-sew {
+  to {
+    opacity: 1;
+  }
+}

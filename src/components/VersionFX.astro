@@ -736,7 +736,7 @@
       if (active && active.key === v && active.body === document.body) return;
       stopActive();
       markYears();
-      const start = FX[v];
+      const start = FX[v] || (window.__vfxMore || {})[v];
       if (start) active = { key: v, body: document.body, stop: start() || (() => {}) };
     };
 

@@ -145,6 +145,65 @@
     }
   }
 
+  /* ---- F — Newsletter: the next sheet is pulled off the drum ------------- */
+  [data-version="f"]::view-transition-old(root) {
+    animation-name: vt-f-out;
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  [data-version="f"]::view-transition-new(root) {
+    animation-name: vt-f-in;
+    animation-duration: 560ms;
+    animation-delay: 120ms;
+  }
+  @keyframes vt-f-out {
+    to {
+      transform: translateY(-100%);
+    }
+  }
+  @keyframes vt-f-in {
+    from {
+      transform: translateY(100%);
+    }
+  }
+
+  /* ---- H — Table: the cloth is drawn along, the next setting follows ------ */
+  [data-version="h"]::view-transition-old(root) {
+    animation-name: vt-h-out;
+    animation-duration: 520ms;
+  }
+  [data-version="h"]::view-transition-new(root) {
+    animation-name: vt-h-in;
+    animation-duration: 520ms;
+  }
+  @keyframes vt-h-out {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes vt-h-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
+
+  /* ---- I — Overlap: the next page opens from the middle ------------------- */
+  [data-version="i"]::view-transition-old(root) {
+    animation-duration: 640ms;
+  }
+  [data-version="i"]::view-transition-new(root) {
+    animation-name: vt-i-in;
+    animation-duration: 640ms;
+  }
+  @keyframes vt-i-in {
+    from {
+      clip-path: circle(0% at 50% 50%);
+    }
+    to {
+      clip-path: circle(120% at 50% 50%);
+    }
+  }
+
   /* ---- switching version: longer, and the same for all four, because the
           page it starts from and the one it lands on disagree about style -- */
   html[data-vswitch]::view-transition-old(root) {

@@ -68,10 +68,10 @@ at small sizes and are not free to nudge: `--accent-rust-deep` exists because
 German compound nouns overflow narrow viewports, so German text carries `lang="de"` and
 hyphenates.
 
-### Five versions
+### Nine versions
 
-Five presentations of the same content, switched by `data-version` on `<html>` and
-chosen with `?v=a|b|c|d|e`. A–D each live in their own stylesheet
+Nine presentations of the same content, switched by `data-version` on `<html>` and
+chosen with `?v=a` … `?v=i`. A–D each live in their own stylesheet
 (`src/styles/v-a.css` … `v-d.css`) and each takes one method from Alma's own research
 and lets it run the layout, type and motion of every section, not just the palette:
 
@@ -88,15 +88,39 @@ and lets it run the layout, type and motion of every section, not just the palet
   numbered event markers, and a live heart-rate strip under the nav that speeds up with
   scrolling and decelerates when the visitor stops (defensive freezing). Inter.
 
-The live parts are in `src/components/VersionFX.astro`, one start function per version,
+F–I (2026-12-22, `v-f.css` … `v-i.css`) start from places where people are connected:
+
+- **F Newsletter** — a two-ink risograph sheet on pink stock. Only paper, blue and red
+  exist. The halftone portrait and the headline shadow are out of register on arrival and
+  slide together with scrolling (`--mx`/`--my`). Bowlby One, Vollkorn.
+- **G Fridge door** — post-its, instant photos, and headings split into magnet letters.
+  Everything can be dragged. `rotate` is each thing's tilt, `translate` belongs to the
+  drag, `transform` to the reveal; keep them apart. Titan One, Nanum Pen, Shantell Sans.
+- **H Table** — a laid table from above, chairs pulling in on scroll. Her name and the row
+  of people are cross-stitch drawn at build time (`Stitch.astro`). Caprasimo, Alegreya Sans.
+- **I Overlap** — a pink and a yellow circle behind the page; the overlap is orange and she
+  stands in it, researcher left, speaker right. Text must stay `--ink`, because it can lie
+  on any of the four colours. Unbounded, Onest.
+
+F–I use the shared markup plus `HeroExtras.astro` and `HomeExtras.astro` (class `.x`,
+hidden unless a version turns a part on). They add no wording: the home lists come from
+`src/data/engagements.ts` and `src/data/in-progress.ts`. Their pictures are made by
+`node scripts/make-version-images.mjs`; rerun it if a paper, ink or backdrop colour changes.
+
+**No small label above a heading.** Alma finds eyebrows and mini-headings a mark of
+AI-made sites (2026-12-22). `versions.css` hides `.eyebrow` everywhere but E, and in F–I
+status, outlet and format lines come after the title. Don't reintroduce them.
+
+The live parts are in `src/components/VersionFX.astro` (A–D) and `VersionFX2.astro` (F–I,
+registered on `window.__vfxMore`), one start function per version,
 each returning its own teardown. It reruns on version switch (a MutationObserver on
 `data-version`) and on `astro:page-load`, and stops on `astro:before-swap`.
 **C writes colour tokens as inline style on `<html>`; its teardown must remove them**,
 or switching to E leaves E with C's colours.
 
-**Every A–D rule is written under `:root[data-version="x"]:not(#_)`.** The `:not(#_)`
+**Every A–D and F–I rule is written under `:root[data-version="x"]:not(#_)`.** The `:not(#_)`
 adds ID weight so version rules beat the pages' scoped styles without `!important`,
-and nothing written for A–D can reach E. The files use CSS nesting; `astro.config.mjs`
+and nothing written for them can reach E. The files use CSS nesting; `astro.config.mjs`
 sets a `cssTarget` so the build flattens it for older iPhones.
 
 **E is the original and must stay byte-for-byte the same.** It has no stylesheet:
@@ -105,7 +129,7 @@ sets a `cssTarget` so the build flattens it for older iPhones.
 E's computed layout against the previous build — on 2026-12-21 all five pages matched
 exactly (positions, colours, fonts, borders). E also keeps `ConnectionField` (the click
 toggle); A–D get `ScrollField` (the pinned scroll stage), which draws people as circles
-or, in A, as windows.
+or, in A, as windows. F–I get neither.
 
 Rules that hold the set together:
 
@@ -184,8 +208,8 @@ unless there is a real reason not to.
 
 ## Content
 
-Publications and engagements are plain arrays at the top of `research.astro` and
-`engagements.astro`. Edit those arrays to add entries. If either list grows past a
+Publications are a plain array at the top of `research.astro`; engagements and work in
+progress live in `src/data/`, because the home page of F–I shows them too. Edit those arrays to add entries. If either list grows past a
 couple of dozen, move it to a content collection.
 
 **Propose any user-facing copy to Alma in chat and wait for her yes before putting it in

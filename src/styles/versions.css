@@ -1,5 +1,5 @@
 /* ===========================================================================
-   Five presentations of the same site, switched with data-version on <html>.
+   Nine presentations of the same site, switched with data-version on <html>.
 
    A–D each live in their own file (v-a.css … v-d.css) and each takes one fact
    from Alma's research as its method, then lets that method run the layout,
@@ -14,18 +14,67 @@
      D  Freeze     psychophysiology: a journal figure, a live heart-rate strip
                    that slows when the visitor stops — defensive freezing
 
-   Every A–D rule is written under :root[data-version="x"]:not(#_). The :not(#_)
+   F–I start from Alma's wider brief (researcher, speaker, person) and from places
+   where people are connected, or notice that they are not:
+
+     F  Newsletter two-ink risograph on pink stock; the plates slide into register
+     G  Fridge     notes, instant photos and magnet letters, all of them movable
+     H  Table      a laid table from above; chairs pull in as you scroll
+     I  Overlap    two circles; where they meet a third colour appears
+
+   Every A–D and F–I rule is written under :root[data-version="x"]:not(#_). The :not(#_)
    lends ID weight, so version rules always beat the pages' scoped styles without
-   !important, and nothing written for A–D can reach E.
+   !important, and nothing written for them can reach E.
 
    E is the original and has no file: global.css and the pages' own styles ARE E.
    =========================================================================== */
 
 /* E keeps the click-toggle illustration; A–D get the pinned scroll stage. */
-[data-version="e"] .stage,
-[data-version="e"] .field-caption {
+/* F–I have their own ideas about distance and closeness, so they get neither. */
+:is([data-version="e"], [data-version="f"], [data-version="g"], [data-version="h"], [data-version="i"])
+  :is(.stage, .field-caption) {
   display: none;
 }
 :root:not([data-version="e"]) .field {
   display: none;
+}
+
+/* The version switch sits at the bottom below 1281px; keep it off the last footer line. */
+@media (max-width: 1280px) {
+  :root:not([data-version="e"]):not(#_) .foot-inner {
+    padding-bottom: 4.6rem;
+  }
+}
+
+/* Parts that belong to F–I only. Each version file turns on the ones it uses. */
+.x {
+  display: none;
+}
+
+/* No small label above a heading, in any version but the original (Alma, 2026-12-22:
+   it reads as a template). B keeps the fixation cross that hung on it. */
+:root:not([data-version="e"]):not(#_):not(#__) :is(.eyebrow, .stage-eyebrow) {
+  display: none;
+}
+/* Same reason: in F–I the title leads and the status, outlet or label follows it. */
+:root:is([data-version="f"], [data-version="g"], [data-version="h"], [data-version="i"]):not(#_) {
+  & .wip li {
+    display: flex;
+    flex-direction: column;
+  }
+  & .wip h3 {
+    order: -1;
+    margin-top: 0;
+  }
+  & .wip .status {
+    order: 5;
+    margin: 0.7rem 0 0 !important;
+  }
+  & .rows .title {
+    order: -1;
+  }
+}
+:root[data-version="b"]:not(#_):not(#__) .page > .eyebrow {
+  display: block;
+  font-size: 0;
 }

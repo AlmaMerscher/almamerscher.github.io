@@ -1,5 +1,5 @@
 ---
-// Four presentations of the same content, switched live. State lives in the URL
+// Nine presentations of the same content, switched live. State lives in the URL
 // (?v=b), never in storage, so a link can be shared and nothing is written to the
 // visitor's device.
 const versions = [
@@ -8,6 +8,10 @@ const versions = [
   { key: "c", name: "Day" },
   { key: "d", name: "Freeze" },
   { key: "e", name: "Original" },
+  { key: "f", name: "Newsletter" },
+  { key: "g", name: "Fridge door" },
+  { key: "h", name: "Table" },
+  { key: "i", name: "Overlap" },
 ];
 ---
 
@@ -29,7 +33,7 @@ const versions = [
     if (window.__vswitchReady) return;
     window.__vswitchReady = true;
 
-    const KEYS = ["a", "b", "c", "d", "e"];
+    const KEYS = ["a", "b", "c", "d", "e", "f", "g", "h", "i"];
     const root = document.documentElement;
     const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -151,7 +155,8 @@ const versions = [
     outline-offset: 2px;
   }
 
-  @media (max-width: 760px) {
+  /* nine letters no longer fit beside the site name below this width */
+  @media (max-width: 1280px) {
     .vswitch {
       top: auto;
       bottom: 0.7rem;

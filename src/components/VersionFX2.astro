@@ -1,0 +1,369 @@
+---
+// The live part of versions F–I. Same contract as VersionFX: one start function per
+// version, each returning its own teardown; no storage, no network. VersionFX does the
+// wiring and picks these up from window.__vfxMore.
+//
+//   F  the two printing plates slide into register as you scroll
+//   G  everything on the fridge door can be picked up and moved; headings are magnets
+//   H  chairs pull in to the table as you come past
+//   I  two circles meet, merge, part and meet again with the scroll
+---
+
+<script is:inline>
+  (() => {
+    if (window.__vfxMore) return;
+    const root = document.documentElement;
+    const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+    const smooth = (t) => t * t * (3 - 2 * t);
+
+    // calls fn at most once per frame, on scroll and resize
+    const onView = (fn) => {
+      let queued = false;
+      const go = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          fn();
+        });
+      };
+      window.addEventListener("scroll", go, { passive: true });
+      window.addEventListener("resize", go);
+      fn();
+      return () => {
+        window.removeEventListener("scroll", go);
+        window.removeEventListener("resize", go);
+      };
+    };
+
+    /* =====================================================================
+       F — register
+       ===================================================================== */
+    function startF() {
+      let px = 0, py = 0;
+      const still = reduced();
+      const paint = () => {
+        const open = still ? 0.4 : 1 - smooth(clamp(window.scrollY / 620));
+        const w = Math.min(1.4, window.innerWidth / 1000);
+        root.style.setProperty("--mx", `${(2 + (15 + px * 14) * open * w).toFixed(1)}px`);
+        root.style.setProperty("--my", `${(1.5 + (9 + py * 12) * open * w).toFixed(1)}px`);
+      };
+      const move = (e) => {
+        if (e.pointerType !== "mouse") return;
+        px = e.clientX / window.innerWidth - 0.5;
+        py = e.clientY / window.innerHeight - 0.5;
+        paint();
+      };
+      const off = onView(paint);
+      if (!still) window.addEventListener("pointermove", move, { passive: true });
+      return () => {
+        off();
+        window.removeEventListener("pointermove", move);
+        root.style.removeProperty("--mx");
+        root.style.removeProperty("--my");
+      };
+    }
+
+    /* =====================================================================
+       G — fridge door
+       ===================================================================== */
+    function startG() {
+      const COLORS = ["#e02d27", "#ffcf1c", "#2457c5", "#f47b1c", "#fbfbf5", "#8a3fa8"];
+      const TILT = [-5, 3, -2, 6, -4, 2, 5, -3];
+      const DROP = [0, 0.05, -0.03, 0.03, 0.06, -0.02, 0.02];
+      const restore = [];
+      let n = 0;
+
+      // split a heading into magnet letters; words stay whole so lines still wrap
+      const split = (el) => {
+        const text = el.textContent.trim();
+        const html = el.innerHTML;
+        restore.push(() => (el.innerHTML = html));
+        el.textContent = "";
+        text.split(/\s+/).forEach((word, wi) => {
+          if (wi) el.append(" ");
+          const w = document.createElement("span");
+          w.className = "mw";
+          [...word].forEach((ch) => {
+            const l = document.createElement("span");
+            l.className = "ml";
+            l.textContent = ch;
+            l.style.cssText =
+              `--c:${COLORS[(n * 5 + (n >> 2)) % COLORS.length]};--r:${TILT[n % TILT.length]}deg;` +
+              `--dy:${DROP[n % DROP.length]}em;--i:${n}`;
+            n++;
+            w.append(l);
+          });
+          el.append(w);
+        });
+      };
+      document.querySelectorAll(".hero h1, .page > h1").forEach((h) => {
+        // assistive tech reads the name, not a run of single letters
+        h.setAttribute("aria-label", h.textContent.replace(/\s+/g, " ").trim());
+        restore.push(() => h.removeAttribute("aria-label"));
+        const parts = h.querySelectorAll(".n1, .n2");
+        (parts.length ? parts : [h]).forEach(split);
+      });
+
+      const PICK =
+        ".ml, .hero-figure, .snap, .hero .role, .intro > p, .signpost, .x-work, .x-dates, .connect-card";
+      let held = null, top = 40, swallow = false;
+      const moved = new Set();
+
+      const down = (e) => {
+        if (e.button || !e.target.closest) return;
+        const el = e.target.closest(PICK);
+        if (!el) return;
+        // on touch, sheets of text stay put so the page can scroll; photos and letters move
+        if (e.pointerType !== "mouse" && !el.matches(".ml, .snap, .hero-figure")) return;
+        swallow = false;
+        held = { el, id: e.pointerId, x: e.clientX, y: e.clientY, ox: +el.dataset.dx || 0, oy: +el.dataset.dy || 0, on: false };
+      };
+      const move = (e) => {
+        if (!held || e.pointerId !== held.id) return;
+        const dx = e.clientX - held.x, dy = e.clientY - held.y;
+        if (!held.on) {
+          if (Math.hypot(dx, dy) < 6) return;
+          held.on = true;
+          moved.add(held.el);
+          held.el.classList.add("is-held");
+          held.el.style.zIndex = String(++top);
+        }
+        held.el.dataset.dx = held.ox + dx;
+        held.el.dataset.dy = held.oy + dy;
+        held.el.style.translate = `${held.ox + dx}px ${held.oy + dy}px`;
+      };
+      const up = (e) => {
+        if (!held || e.pointerId !== held.id) return;
+        held.el.classList.remove("is-held");
+        swallow = held.on;
+        held = null;
+      };
+      // letting go after a drag must not open the link that was dragged
+      const click = (e) => {
+        if (!swallow) return;
+        swallow = false;
+        e.preventDefault();
+        e.stopPropagation();
+      };
+      const noGhost = (e) => {
+        if (e.target.closest && e.target.closest(PICK)) e.preventDefault();
+      };
+      document.addEventListener("pointerdown", down);
+      document.addEventListener("pointermove", move);
+      document.addEventListener("pointerup", up);
+      document.addEventListener("pointercancel", up);
+      document.addEventListener("click", click, true);
+      document.addEventListener("dragstart", noGhost);
+      return () => {
+        document.removeEventListener("pointerdown", down);
+        document.removeEventListener("pointermove", move);
+        document.removeEventListener("pointerup", up);
+        document.removeEventListener("pointercancel", up);
+        document.removeEventListener("click", click, true);
+        document.removeEventListener("dragstart", noGhost);
+        moved.forEach((el) => {
+          el.style.removeProperty("translate");
+          el.style.removeProperty("z-index");
+          delete el.dataset.dx;
+          delete el.dataset.dy;
+          el.classList.remove("is-held");
+        });
+        restore.forEach((f) => f());
+      };
+    }
+
+    /* =====================================================================
+       H — chairs
+       ===================================================================== */
+    function startH() {
+      const main = document.querySelector("main");
+      if (!main) return () => {};
+      const SEATS = ["#f5b81f", "#1d7a4c", "#ef6f9f", "#2f62c9", "#f3ead9"];
+      let chairs = [];
+      const floor = document.createElement("div");
+      floor.className = "chairs";
+      floor.setAttribute("aria-hidden", "true");
+      main.appendChild(floor);
+      const build = () => {
+        floor.textContent = "";
+        chairs = [];
+        const edge = main.getBoundingClientRect().left;
+        floor.style.left = floor.style.right = `${-edge}px`;
+        floor.style.setProperty("--edge", `${edge}px`);
+        const H = main.offsetHeight, STEP = 330;
+        const count = Math.floor((H - 200) / STEP);
+        for (let i = 0; i < count; i++)
+          ["left", "right"].forEach((side, s) => {
+            const el = document.createElement("div");
+            el.className = `chair ${side}`;
+            const y = 110 + i * STEP + (s ? 26 : 0);
+            el.style.top = `${y}px`;
+            el.style.setProperty("--seat", SEATS[(i * 2 + s * 3) % SEATS.length]);
+            floor.appendChild(el);
+            chairs.push({ el, y, dir: s ? 1 : -1, lag: ((i * 7 + s * 4) % 5) / 5 });
+          });
+      };
+      const paint = () => {
+        const top = main.getBoundingClientRect().top;
+        const vh = window.innerHeight;
+        const out = window.innerWidth > 1000 ? 74 : 22;
+        const still = reduced();
+        chairs.forEach((c) => {
+          // away from the table at the bottom of the screen, pulled in by the middle
+          const t = still ? 1 : smooth(clamp((vh * (1.02 - c.lag * 0.12) - (top + c.y)) / (vh * 0.48)));
+          c.el.style.setProperty("--cx", `${(c.dir * out * (1 - t)).toFixed(1)}px`);
+        });
+      };
+      build();
+      const off = onView(paint);
+      let last = main.offsetHeight, wide = window.innerWidth;
+      const ro = new ResizeObserver(() => {
+        if (Math.abs(main.offsetHeight - last) < 40 && wide === window.innerWidth) return;
+        last = main.offsetHeight;
+        wide = window.innerWidth;
+        build();
+        paint();
+      });
+      ro.observe(main);
+
+      // the row of people is sewn when you reach it
+      const hem = document.querySelector(".x-hem");
+      let io = null;
+      if (hem && !reduced()) {
+        hem.style.setProperty("--sewn", "0");
+        io = new IntersectionObserver(
+          (es) => es.forEach((e) => e.isIntersecting && hem.style.setProperty("--sewn", "1")),
+          { threshold: 0.4 }
+        );
+        io.observe(hem);
+      }
+      return () => {
+        off();
+        ro.disconnect();
+        floor.remove();
+        if (io) io.disconnect();
+        if (hem) hem.style.removeProperty("--sewn");
+      };
+    }
+
+    /* =====================================================================
+       I — two circles
+       ===================================================================== */
+    function startI() {
+      const layer = document.querySelector(".fx-layer");
+      if (!layer) return () => {};
+      const L = document.createElement("div");
+      const R = document.createElement("div");
+      L.className = "disc disc-l";
+      R.className = "disc disc-r";
+      layer.append(L, R);
+      const still = reduced();
+
+      // Each key: scroll position, then left and right circle as [x, y, radius].
+      // x in viewport widths, y in viewport heights, radius in units of U.
+      let keys = [];
+      const mid = (sel, at = 0.5) => {
+        const el = document.querySelector(sel);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return Math.max(0, r.top + window.scrollY + r.height * at - window.innerHeight / 2);
+      };
+      const plan = () => {
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const narrow = window.innerWidth <= 1000;
+        if (document.querySelector(".hero")) {
+          const text = mid(".intro > .lead") || 0;
+          const last = mid(".intro > .lead + p + p", 0.6) || text;
+          const split = mid(".x-work", 0) || last;
+          const lists = mid(".x-dates", 0.8) || split;
+          const near = narrow ? 0.24 : 0.17;
+          keys = [
+            [0, [0.5 - near, 0.5, 0.36], [0.5 + near, 0.5, 0.36]],
+            [text * 0.35, [0.5 - near * 0.8, 0.5, 0.4], [0.5 + near * 0.8, 0.5, 0.4]],
+            [text, [0.5, 0.5, 0.8], [0.5, 0.5, 0.8]],
+            [last, [0.5, 0.5, 0.8], [0.5, 0.5, 0.8]],
+            narrow
+              ? [split, [0.36, 0.42, 0.74], [1.5, 1.2, 0.5]]
+              : [split, [-0.12, 0.5, 0.66], [1.12, 0.5, 0.66]],
+            narrow
+              ? [lists, [-0.5, -0.2, 0.5], [0.64, 0.55, 0.74]]
+              : [lists, [-0.12, 0.5, 0.66], [1.12, 0.5, 0.66]],
+            [max, [narrow ? 0.3 : 0.3, 0.46, 0.27], [narrow ? 0.7 : 0.7, 0.46, 0.27]],
+          ];
+        } else {
+          // subpages: they start apart at the edges and end up as one
+          keys = [
+            [0, [0.98, 0.2, 0.3], [0.7, 0.72, 0.25]],
+            [max * 0.35, [0.1, 0.35, 0.3], [0.92, 0.6, 0.3]],
+            [max * 0.7, [0.24, 0.6, 0.36], [0.7, 0.42, 0.36]],
+            [max, [0.5, 0.5, 0.4], [0.5, 0.5, 0.4]],
+          ];
+        }
+        keys.sort((a, b) => a[0] - b[0]);
+      };
+
+      let pull = 0, pullTo = 0, raf = null, last = 0;
+      const paint = () => {
+        const W = window.innerWidth, H = window.innerHeight;
+        const U = Math.max(W, H * 1.15);
+        const y = window.scrollY;
+        let i = 1;
+        while (i < keys.length - 1 && y > keys[i][0]) i++;
+        const [y0, l0, r0] = keys[i - 1], [y1, l1, r1] = keys[i];
+        const t = smooth(clamp((y - y0) / Math.max(1, y1 - y0)));
+        const hero = clamp(1 - y / (H * 0.8));
+        [[L, l0, l1, 1], [R, r0, r1, -1]].forEach(([el, a, b, dir]) => {
+          const v = a.map((n, k) => n + (b[k] - n) * t);
+          const x = (v[0] + dir * pull * hero) * W;
+          el.style.transform = `translate(${x.toFixed(1)}px,${(v[1] * H).toFixed(1)}px) scale(${((v[2] * U) / 500).toFixed(4)})`;
+        });
+      };
+      // on the first screen the circles lean towards each other as the pointer nears her
+      const step = (now) => {
+        const dt = Math.min(0.1, (now - last) / 1000);
+        last = now;
+        pull += (pullTo - pull) * (1 - Math.exp(-dt / 0.22));
+        paint();
+        raf = Math.abs(pullTo - pull) > 0.0004 ? requestAnimationFrame(step) : null;
+      };
+      const nudge = () => {
+        if (raf === null) {
+          last = performance.now();
+          raf = requestAnimationFrame(step);
+        }
+      };
+      const move = (e) => {
+        if (e.pointerType !== "mouse" || window.scrollY > window.innerHeight) return;
+        const d = Math.abs(e.clientX / window.innerWidth - 0.5) * 2;
+        pullTo = 0.075 - d * 0.13;
+        nudge();
+      };
+
+      plan();
+      if (!still) {
+        pull = -0.34; // they come in from the sides
+        nudge();
+        window.addEventListener("pointermove", move, { passive: true });
+      }
+      const off = onView(paint);
+      const replan = () => {
+        plan();
+        paint();
+      };
+      const ro = new ResizeObserver(replan);
+      ro.observe(document.body);
+      return () => {
+        off();
+        ro.disconnect();
+        if (raf !== null) cancelAnimationFrame(raf);
+        window.removeEventListener("pointermove", move);
+        L.remove();
+        R.remove();
+      };
+    }
+
+    window.__vfxMore = { f: startF, g: startG, h: startH, i: startI };
+  })();
+</script>

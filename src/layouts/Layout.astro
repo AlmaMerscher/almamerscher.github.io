@@ -6,6 +6,18 @@ import "@fontsource-variable/jetbrains-mono";
 import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource/instrument-serif";
 import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource/bowlby-one";
+import "@fontsource-variable/vollkorn";
+import "@fontsource-variable/vollkorn/wght-italic.css";
+import "@fontsource/titan-one";
+import "@fontsource/nanum-pen-script/latin.css";
+import "@fontsource-variable/shantell-sans";
+import "@fontsource/caprasimo";
+import "@fontsource/alegreya-sans/400.css";
+import "@fontsource/alegreya-sans/400-italic.css";
+import "@fontsource/alegreya-sans/700.css";
+import "@fontsource-variable/unbounded";
+import "@fontsource-variable/onest";
 import { ClientRouter } from "astro:transitions";
 import "../styles/global.css";
 import "../styles/versions.css";
@@ -13,9 +25,14 @@ import "../styles/v-a.css";
 import "../styles/v-b.css";
 import "../styles/v-c.css";
 import "../styles/v-d.css";
+import "../styles/v-f.css";
+import "../styles/v-g.css";
+import "../styles/v-h.css";
+import "../styles/v-i.css";
 import "../styles/transitions.css";
 import VersionSwitch from "../components/VersionSwitch.astro";
 import VersionFX from "../components/VersionFX.astro";
+import VersionFX2 from "../components/VersionFX2.astro";
 
 interface Props {
   title: string;
@@ -78,7 +95,7 @@ const personSchema = {
     <script is:inline>
       (() => {
         const v = new URLSearchParams(location.search).get("v");
-        if (["a", "b", "c", "d", "e"].includes(v)) {
+        if (["a", "b", "c", "d", "e", "f", "g", "h", "i"].includes(v)) {
           document.documentElement.setAttribute("data-version", v);
         }
       })();
@@ -199,7 +216,7 @@ const personSchema = {
         const v = new URLSearchParams(location.search).get("v");
         document.documentElement.setAttribute(
           "data-version",
-          ["a", "b", "c", "d", "e"].includes(v) ? v : "a"
+          ["a", "b", "c", "d", "e", "f", "g", "h", "i"].includes(v) ? v : "a"
         );
       }
 
@@ -208,6 +225,8 @@ const personSchema = {
       document.addEventListener("astro:page-load", initReveals);
     </script>
 
+    {/* F–I register their start functions first, then VersionFX picks the active one */}
+    <VersionFX2 />
     <VersionFX />
 
     <footer class="site-foot">

@@ -1,0 +1,65 @@
+---
+// W and X: publications and engagements in one list, newest first. Built from the same
+// arrays the two pages use, so an entry added there shows up here by itself.
+import { publications } from "../../pages/research.astro";
+import { engagements } from "../../data/engagements";
+
+const pubs = publications.map((p, i) => ({
+  kind: "Publication",
+  tone: "publication",
+  when: p.year,
+  year: /^\d{4}$/.test(p.year) ? p.year : "",
+  title: p.title,
+  lang: p.lang,
+  src: p.venue,
+  href: p.doi ? `https://doi.org/${p.doi}` : p.url,
+  // "In press" has no year yet and leads the list
+  rank: (/^\d{4}$/.test(p.year) ? `${p.year}-00` : "9999") + String(99 - i).padStart(3, "0"),
+}));
+
+// Dated entries fall into their year; undated ones close the list rather than guess.
+const talks = engagements.map((e, i) => ({
+  kind: e.format,
+  tone: e.format.toLowerCase(),
+  when: e.date ?? "",
+  year: e.sort ? e.sort.slice(0, 4) : "",
+  title: e.title,
+  lang: "de",
+  src: [e.outlet, e.org].filter(Boolean).join(" · "),
+  href: e.url,
+  rank: e.sort || `0000-${String(99 - i).padStart(3, "0")}`,
+}));
+
+const entries = [...pubs, ...talks].sort((a, b) => (a.rank < b.rank ? 1 : -1));
+---
+
+<section class="stream wz" aria-labelledby="stream-h">
+  {/* both halves are headings that already exist on Research and Engagements */}
+  <h2 id="stream-h" class="stream-h">Publications, talks, panels &amp; media</h2>
+  <ol class="st-list">
+    {
+      entries.map((e) => (
+        <li class="st" data-tone={e.tone} data-year={e.year}>
+          <h3 class="st-title" lang={e.lang}>
+            {e.href ? (
+              <a href={e.href} target="_blank" rel="noopener">
+                {e.title}
+              </a>
+            ) : (
+              e.title
+            )}
+          </h3>
+          {e.src && (
+            <p class="st-src" lang={e.lang}>
+              {e.src}
+            </p>
+          )}
+          <p class="st-top">
+            <span class="st-kind">{e.kind}</span>
+            {e.when && <span class="st-when">{e.when}</span>}
+          </p>
+        </li>
+      ))
+    }
+  </ol>
+</section>

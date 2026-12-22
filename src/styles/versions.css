@@ -39,8 +39,8 @@
   display: none;
 }
 
-/* The version switch sits at the bottom below 1281px; keep it off the last footer line. */
-@media (max-width: 1280px) {
+/* The version switch sits at the bottom below 1361px; keep it off the last footer line. */
+@media (max-width: 1360px) {
   :root:not([data-version="e"]):not(#_) .foot-inner {
     padding-bottom: 4.6rem;
   }

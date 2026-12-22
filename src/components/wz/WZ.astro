@@ -1,0 +1,89 @@
+---
+// Versions W, X, Y and Z. Kept apart from A–I on purpose: own markup, own styles, own
+// scripts, so work on either group never has to touch the other.
+//
+//   W  Blog       a fixed panel with her portrait; it takes the colour of what you read
+//   X  Newspaper  green newsprint, an engraved portrait, a sheet that tears, pages that turn
+//   Y  Academia   her publications as books on a shelf; they fly into the catalogue
+//   Z  Square     a square seen from above; the crowd walks from page to page
+//
+// The scripts are modules loaded on demand: nobody downloads Z's renderer to read W.
+import "@fontsource-variable/familjen-grotesk";
+import "@fontsource-variable/literata/opsz.css";
+import "@fontsource-variable/literata/opsz-italic.css";
+import "@fontsource-variable/newsreader/opsz.css";
+import "@fontsource-variable/newsreader/opsz-italic.css";
+import "@fontsource-variable/eb-garamond";
+import "@fontsource-variable/eb-garamond/wght-italic.css";
+import "@fontsource-variable/mona-sans/wdth.css";
+import "../../styles/wz.css";
+import "../../styles/v-w.css";
+import "../../styles/v-x.css";
+import "../../styles/v-y.css";
+import "../../styles/v-z.css";
+
+// W's panel opens each page in that page's colour; the server knows which page it is.
+const TONES = {
+  "/": "welcome",
+  "/research": "publication",
+  "/engagements": "press",
+  "/interest-group": "podcast",
+  "/contact": "panel",
+};
+const path = Astro.url.pathname.replace(/(\/index)?(\.html)?\/?$/, "") || "/";
+const tone = TONES[path] ?? "welcome";
+---
+
+{/* transition:persist keeps the very same nodes across pages, which is what lets the
+    panel change colour and the crowd keep walking instead of starting over */}
+<div class="w-panel wz" data-tone={tone} data-page-tone={tone} transition:persist="w-panel">
+  <span class="w-year" aria-hidden="true"></span>
+  <div class="w-portrait" role="img" aria-label="Alma-Sophia Merscher"></div>
+</div>
+<div class="z-square wz" aria-hidden="true" transition:persist="z-square"></div>
+<script type="application/json" data-page-tone={tone}></script>
+
+<script>
+  const load = {
+    w: () => import("../../versions/w.js"),
+    x: () => import("../../versions/x.js"),
+    y: () => import("../../versions/y.js"),
+    z: () => import("../../versions/z.js"),
+  };
+  const root = document.documentElement;
+  let active = null; // { key, body, stop }
+  let ticket = 0;
+
+  const stop = (why) => {
+    ticket++;
+    if (active) active.stop(why);
+    active = null;
+  };
+
+  const markCurrent = () => {
+    const clean = (p) => p.replace(/(\.html)?\/?$/, "") || "/";
+    const here = clean(location.pathname);
+    document.querySelectorAll(".site-nav .links a").forEach((a) => {
+      if (clean(new URL(a.href).pathname) === here) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+  };
+
+  const run = async () => {
+    const key = root.getAttribute("data-version");
+    if (active && active.key === key && active.body === document.body) return;
+    stop("switch");
+    if (!load[key]) return;
+    markCurrent();
+    const mine = ticket;
+    const mod = await load[key]();
+    // the visitor may have moved on while the module was loading
+    if (mine !== ticket) return;
+    active = { key, body: document.body, stop: mod.start() || (() => {}) };
+  };
+
+  new MutationObserver(run).observe(root, { attributes: true, attributeFilter: ["data-version"] });
+  document.addEventListener("astro:page-load", run);
+  document.addEventListener("astro:before-swap", () => stop("leave"));
+  run();
+</script>

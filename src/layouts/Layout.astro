@@ -33,6 +33,7 @@ import "../styles/transitions.css";
 import VersionSwitch from "../components/VersionSwitch.astro";
 import VersionFX from "../components/VersionFX.astro";
 import VersionFX2 from "../components/VersionFX2.astro";
+import WZ from "../components/wz/WZ.astro";
 
 interface Props {
   title: string;
@@ -95,7 +96,7 @@ const personSchema = {
     <script is:inline>
       (() => {
         const v = new URLSearchParams(location.search).get("v");
-        if (["a", "b", "c", "d", "e", "f", "g", "h", "i"].includes(v)) {
+        if (["a", "b", "c", "d", "e", "f", "g", "h", "i", "w", "x", "y", "z"].includes(v)) {
           document.documentElement.setAttribute("data-version", v);
         }
       })();
@@ -167,6 +168,9 @@ const personSchema = {
         C's clock). Never takes pointer events. Hidden in E. */}
     <div class="fx-layer" aria-hidden="true"></div>
 
+    {/* Everything W, X, Y and Z need beyond the pages: hidden in A–I. */}
+    <WZ />
+
     <main>
       <slot />
     </main>
@@ -216,7 +220,7 @@ const personSchema = {
         const v = new URLSearchParams(location.search).get("v");
         document.documentElement.setAttribute(
           "data-version",
-          ["a", "b", "c", "d", "e", "f", "g", "h", "i"].includes(v) ? v : "a"
+          ["a", "b", "c", "d", "e", "f", "g", "h", "i", "w", "x", "y", "z"].includes(v) ? v : "a"
         );
       }
 

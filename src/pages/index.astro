@@ -4,6 +4,8 @@ import ScrollField from "../components/ScrollField.astro";
 import ConnectionField from "../components/ConnectionField.astro";
 import HeroExtras from "../components/HeroExtras.astro";
 import HomeExtras from "../components/HomeExtras.astro";
+import Shelf from "../components/wz/Shelf.astro";
+import Stream from "../components/wz/Stream.astro";
 
 // the role line rises word by word; delays are computed, not hand-written
 const roleWords = "Social Psychology Researcher & Speaker".split(" ");
@@ -43,6 +45,9 @@ const roleWords = "Social Psychology Researcher & Speaker".split(" ");
         }
       </p>
     </div>
+
+    {/* Y only: the publications as book spines. Hidden in every other version. */}
+    <Shelf />
 
     <a class="scroll-cue" href="#intro" aria-label="Skip to introduction">
       <span aria-hidden="true">↓</span>
@@ -117,6 +122,9 @@ const roleWords = "Social Psychology Researcher & Speaker".split(" ");
       </a>
     </div>
   </section>
+
+  {/* W and X only: everything published and said, as one list. */}
+  <Stream />
 </Layout>
 
 <style>

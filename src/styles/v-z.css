@@ -1,0 +1,856 @@
+/* ===========================================================================
+   Z — SQUARE
+   A sunlit square from straight above. The people on it write her name, stop
+   at her portrait, stand together in groups exactly as large as each paper's
+   list of authors, sit in front of the talks she gave, and walk to the next
+   page when the visitor does. One person wears red.
+   Mona Sans, expanded and heavy, painted on the ground like street lettering.
+   Drawing lives in src/versions/z*.js; this file only leaves room for it.
+   =========================================================================== */
+:root[data-version="z"]:not(#_) {
+  --ground: #ffc21c;
+  --tar: #1d1206;
+
+  --bg: var(--ground);
+  --text: var(--tar);
+  --text-muted: #4a3208;
+  --border: var(--tar);
+  --surface: #ffd257;
+  --surface-hover: #ffdc7d;
+  --accent: var(--tar);
+  --on-accent: var(--ground);
+  --accent-deep: var(--tar);
+  --font-sans: "Mona Sans Variable", system-ui, sans-serif;
+  --font-serif: "Mona Sans Variable", system-ui, sans-serif;
+  --font-display: "Mona Sans Variable", system-ui, sans-serif;
+  --z-pad: clamp(1.5rem, 4.45vw, 4.5rem);
+  --z-side: clamp(15rem, 27vw, 25rem); /* where the groups stand */
+
+  & body {
+    position: relative;
+    background: var(--ground);
+    font-size: 1.12rem;
+    font-weight: 470;
+    line-height: 1.5;
+  }
+  & ::selection {
+    background: var(--tar);
+    color: var(--ground);
+  }
+  & .z-square {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: clip;
+    pointer-events: none;
+  }
+  & .z-square canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: block;
+  }
+  & main,
+  & .site-nav,
+  & .site-foot {
+    position: relative;
+    z-index: 1;
+  }
+  & h1,
+  & h2,
+  & h3 {
+    font-weight: 860;
+    font-stretch: 125%;
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  & .site-nav {
+    border: 0;
+    background: none;
+  }
+  & .nav-inner {
+    max-width: none;
+    min-height: 5.6rem;
+    padding: 0.9rem var(--z-pad) 0.5rem max(var(--z-pad), var(--switch-room));
+  }
+  & .brand {
+    font-size: 1.2rem;
+    font-weight: 860;
+    font-stretch: 125%;
+    letter-spacing: -0.03em;
+  }
+  & body:has(.hero) .brand {
+    display: none;
+  }
+  & body:has(.hero) .nav-inner {
+    justify-content: flex-end;
+  }
+  & .links {
+    gap: 0 1.7rem;
+  }
+  & .links a {
+    padding: 0.55rem 0;
+    font-size: 1.06rem;
+    font-weight: 640;
+    color: var(--tar);
+  }
+  & .links a:hover,
+  & .links a[aria-current] {
+    color: var(--tar);
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.42em;
+  }
+
+  /* ---- hero: the crowd's name on top, hers below, the portrait across the fold ------- */
+  & .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-rows: auto auto;
+    column-gap: clamp(1.5rem, 4vw, 4rem);
+    height: auto;
+    padding: 0.4rem var(--z-pad) 0;
+    overflow: visible;
+    background: none;
+    color: var(--tar);
+  }
+  & .hero-fx {
+    display: block;
+    position: static;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    width: 100%;
+    height: clamp(230px, 41svh, 520px);
+  }
+  & .hero-inner {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    padding: clamp(2rem, 5svh, 3.6rem) 0 0;
+    border: 0;
+  }
+  & .hero h1 {
+    margin: 0;
+    font-size: clamp(2.6rem, 6.35vw, 7.4rem);
+    font-weight: 880;
+    line-height: 0.88;
+    letter-spacing: -0.04em;
+    color: var(--tar);
+  }
+  & .hero h1 span {
+    display: block;
+    font-weight: 880;
+    color: inherit;
+  }
+  & .hero .role {
+    margin: 1.3rem 0 0;
+    font-size: clamp(1.1rem, 1.5vw, 1.45rem);
+    font-weight: 620;
+    letter-spacing: -0.01em;
+    text-transform: none;
+    color: var(--tar);
+  }
+  /* The renderer paints the portrait onto the ground, so shadows can fall across it; this
+     element reserves the spot, names it for screen readers, and shows the same poster
+     itself wherever the renderer cannot run. */
+  & .hero-figure {
+    --tilt: 4;
+    position: relative;
+    left: auto;
+    bottom: auto;
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: end;
+    width: min(100%, 27rem);
+    height: auto;
+    max-width: none;
+    aspect-ratio: 0.8;
+    margin: clamp(2.6rem, 6svh, 4.4rem) 1.6rem 0 0;
+    background: none;
+    rotate: 4deg;
+  }
+
+  /* ---- welcome -------------------------------------------------------------------------- */
+  & .intro {
+    max-width: none;
+    padding: clamp(5rem, 9vw, 9rem) var(--z-pad) 0;
+  }
+  & .intro > .lead {
+    max-width: 10.5em;
+    margin: 0 0 clamp(3rem, 6vw, 6rem);
+    font-size: clamp(2.7rem, 7.4vw, 8.4rem);
+    font-weight: 880;
+    font-stretch: 125%;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  & .intro > p:not(.lead) {
+    max-width: 31em;
+    margin: 0 0 1.6rem;
+    font-size: clamp(1.2rem, 1.62vw, 1.5rem);
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  & .intro > p:nth-of-type(3) {
+    margin-left: auto;
+    margin-right: clamp(0rem, 8vw, 9rem);
+    margin-top: clamp(2rem, 6vw, 6rem);
+  }
+  & .intro > p a,
+  & .prose a,
+  & .legal a,
+  & .list a,
+  & .meta a,
+  & .preprint a {
+    color: inherit;
+    font-weight: 660;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+  & .intro > p a:hover,
+  & .prose a:hover,
+  & .legal a:hover,
+  & .list a:hover,
+  & .meta a:hover,
+  & .preprint a:hover {
+    text-decoration-thickness: 5px;
+  }
+  & .hl {
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-weight: 800;
+    white-space: normal;
+  }
+
+  /* ---- twelve people, up close ------------------------------------------------------------ */
+  & .field {
+    display: none;
+  }
+  & .stage {
+    height: 400svh;
+    margin: clamp(3rem, 7vw, 7rem) calc(var(--z-pad) * -1) 0;
+  }
+  & .stage-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 1rem;
+    max-width: none;
+    padding: 0 var(--z-pad);
+  }
+  & .stage-copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 1.3rem 0.6rem;
+  }
+  & .stage-h {
+    flex: 1 0 100%;
+    margin: 0;
+    font-size: clamp(2.4rem, 4.7vw, 5.4rem);
+    font-weight: 880;
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+    color: var(--tar);
+  }
+  /* stands after the headline, in one line with the count */
+  & .stage .stage-copy > .stage-eyebrow:not(#_#_) {
+    display: block;
+    order: 1;
+    margin: 0;
+    font-size: clamp(1.1rem, 1.5vw, 1.45rem);
+    font-weight: 660;
+    letter-spacing: -0.01em;
+    text-transform: none;
+    color: var(--tar);
+  }
+  & .stage-read {
+    order: 2;
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: clamp(1.1rem, 1.5vw, 1.45rem);
+    font-weight: 660;
+    font-variant-numeric: tabular-nums;
+    color: var(--tar);
+  }
+  & .stage-read [data-ties] {
+    font-size: 1em;
+    font-weight: 660;
+    color: inherit;
+  }
+  & .stage-svg {
+    width: 100%;
+    height: min(82svh, 100%);
+    max-height: none;
+  }
+  & body:has(.z-square canvas):not(:has(.z-square[data-flat])) .stage-svg g {
+    opacity: 0;
+  }
+  & .stage-svg .n {
+    fill: var(--tar);
+  }
+  & .stage-svg .n-self {
+    fill: #c81912;
+    stroke: none;
+  }
+  & .stage-svg .lk {
+    stroke: var(--tar);
+  }
+  & .field-caption {
+    max-width: none;
+    margin: clamp(2rem, 5vw, 4rem) 0 0;
+    padding: 0;
+  }
+  & .field-caption figcaption {
+    max-width: 27em;
+    margin: 0 clamp(0rem, 8vw, 9rem) 0 auto;
+    font-size: clamp(1.2rem, 1.62vw, 1.5rem);
+    font-style: normal;
+    line-height: 1.45;
+    color: var(--tar);
+  }
+
+  /* ---- two links the size of a wall --------------------------------------------------------- */
+  & .signposts {
+    display: block;
+    margin: clamp(6rem, 13vw, 13rem) 0 0;
+  }
+  & .signpost {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 0 clamp(4rem, 8vw, 8rem);
+    padding: 0 0 2.2rem;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--tar);
+  }
+  & .signpost:hover {
+    background: none;
+  }
+  & .signpost + .signpost {
+    margin-left: auto;
+  }
+  & .signpost h2 {
+    /* the gap is where people line up, shadows included */
+    margin: 0 0 3.7rem;
+    font-size: clamp(2.7rem, 7.4vw, 8.4rem);
+    font-weight: 880;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+  & .signpost .desc {
+    font-size: clamp(1.2rem, 1.62vw, 1.5rem);
+    font-weight: 560;
+    color: var(--tar);
+  }
+  & .connect {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 0;
+  }
+  & .connect-card {
+    padding: 0.85rem 1.5rem 0.85rem 0.95rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--tar);
+    color: var(--ground);
+    transition: background-color 160ms ease;
+  }
+  & .connect-card:hover {
+    background: #2f55f0;
+    color: #ffffff;
+    transform: none;
+  }
+  & .badge {
+    border-radius: 50%;
+    background: var(--ground);
+    color: var(--tar);
+    font-weight: 860;
+  }
+  & .connect-title {
+    font-weight: 760;
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+  }
+  & .connect-desc {
+    color: inherit;
+  }
+
+  /* ---- inner pages ------------------------------------------------------------------------------ */
+  & .page {
+    max-width: none;
+    padding: clamp(1.5rem, 4vw, 4rem) var(--z-pad) 0;
+  }
+  & .page > h1 {
+    margin: 0 0 clamp(2.5rem, 6vw, 6.5rem);
+    font-size: clamp(3rem, 9.8vw, 11.5rem);
+    font-weight: 880;
+    line-height: 0.86;
+    letter-spacing: -0.04em;
+  }
+  & .page .prose p,
+  & .page > .lead {
+    max-width: 31em;
+    margin: 0 0 1.6rem;
+    font-size: clamp(1.2rem, 1.62vw, 1.5rem);
+    line-height: 1.45;
+    color: var(--tar);
+  }
+  & .page:has(.pubs) .prose {
+    padding-left: var(--z-side);
+  }
+  & .section-heading,
+  & .group-head {
+    margin: clamp(5rem, 11vw, 11rem) 0 clamp(2rem, 4vw, 4rem);
+    padding: 0;
+    border: 0;
+    font-size: clamp(2.4rem, 5.6vw, 6.4rem);
+    font-weight: 880;
+    line-height: 0.9;
+    letter-spacing: -0.038em;
+    color: var(--tar);
+  }
+  & .wip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3rem clamp(1.5rem, 2.6vw, 3rem);
+  }
+  & .wip li {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  & .status {
+    margin: 0 0 0.5rem;
+    font-size: 1.05rem;
+    font-weight: 720;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--tar);
+  }
+  & .wip .status {
+    order: 5;
+    margin: 0.7rem 0 0;
+  }
+  & .wip .authors {
+    order: 2;
+  }
+  /* the authors of each project stand above its title */
+  & .wip h3 {
+    order: 1;
+    margin: 8.2rem 0 0.7rem;
+    font-size: 1.5rem;
+    font-weight: 820;
+    font-stretch: 112%;
+    line-height: 1.04;
+    letter-spacing: -0.035em;
+    text-wrap: pretty;
+  }
+  & .wip :is(.blurb, .preprint) {
+    order: 3;
+  }
+  & :is(.authors, .venue, .blurb, .preprint, .meta) {
+    font-size: 1.04rem;
+    line-height: 1.42;
+    color: var(--tar);
+  }
+  & .pubs {
+    display: block;
+  }
+  & .pubs li {
+    display: grid;
+    grid-template-columns: var(--z-side) minmax(0, 1fr);
+    gap: 0;
+    align-items: stretch;
+    min-height: 11.5rem;
+    padding: 0 0 clamp(2.4rem, 4vw, 4rem);
+    border: 0;
+  }
+  & .pubs li > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-width: 52rem;
+  }
+  & .year {
+    display: block;
+    padding: 0;
+    font-size: 0;
+    color: transparent;
+  }
+  & .pub-title {
+    order: -1;
+    margin: 0 0 0.7rem;
+    font-size: clamp(1.5rem, 2.5vw, 2.7rem);
+    font-weight: 820;
+    font-stretch: 112%;
+    line-height: 1;
+    letter-spacing: -0.042em;
+    text-wrap: balance;
+  }
+
+  & .filters {
+    gap: 0.5rem;
+    margin: 0;
+  }
+  & .filters button {
+    min-height: 46px;
+    padding: 0 1.2rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--surface-hover);
+    font-family: var(--font-sans);
+    font-size: 1.04rem;
+    font-weight: 680;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--tar);
+  }
+  & .filters button:hover {
+    background: #ffffff;
+    color: var(--tar);
+  }
+  & .filters button[aria-pressed="true"] {
+    background: var(--tar);
+    color: var(--ground);
+  }
+  & .count {
+    margin: 0.9rem 0 0;
+    font-size: 1.04rem;
+    color: var(--tar);
+  }
+  & .group {
+    margin: 0;
+  }
+  & .rows li,
+  & .rows li + li {
+    border: 0;
+  }
+  & .rows a {
+    grid-template-columns: var(--z-side) minmax(0, 1fr) auto;
+    gap: 0 1rem;
+    align-items: center;
+    min-height: 12rem;
+    padding: 0.8rem 0;
+    border-radius: 0;
+    background: none;
+    transition: none;
+  }
+  & .rows a:hover,
+  & .rows a:focus-visible {
+    background: none;
+  }
+  & .chip {
+    align-self: stretch;
+    padding: 0;
+    font-size: 1.04rem;
+    font-weight: 720;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--tar);
+  }
+  & .rows .title {
+    max-width: 19em;
+    margin: 0.15rem 0 0.5rem;
+    font-size: clamp(1.7rem, 3.3vw, 3.7rem);
+    font-weight: 840;
+    font-stretch: 112%;
+    line-height: 0.98;
+    letter-spacing: -0.036em;
+    text-wrap: balance;
+  }
+  & .rows a:hover .title,
+  & .rows a:focus-visible .title {
+    text-decoration: underline;
+    text-decoration-thickness: 0.09em;
+    text-underline-offset: 0.12em;
+  }
+  & .outlet,
+  & .rows .role,
+  & .rows .org,
+  & .date {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 560;
+    letter-spacing: 0;
+    line-height: 1.36;
+    text-transform: none;
+    color: var(--tar);
+  }
+  & .outlet {
+    font-weight: 760;
+  }
+  & .arrow {
+    font-size: 1.3rem;
+    color: var(--tar);
+  }
+
+  /* interest group: people in a ring round the headline, with one place open */
+  & .page:has(.prose h2) {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 0 clamp(2rem, 6vw, 7rem);
+    align-items: start;
+  }
+  & .page:has(.prose h2) > h1 {
+    position: sticky;
+    top: 1rem;
+    display: grid;
+    place-content: center;
+    aspect-ratio: 1;
+    width: min(100%, 100svh - 7rem);
+    margin: 0;
+    padding: 0 13%;
+    font-size: clamp(1.7rem, 3.9vw, 4.5rem);
+    line-height: 0.94;
+    text-align: center;
+  }
+  & .page:has(.prose h2) .prose {
+    padding-top: clamp(1rem, 5vw, 5rem);
+  }
+  & .prose h2 {
+    margin: 3.6rem 0 0.9rem;
+    font-size: clamp(1.9rem, 3vw, 3.2rem);
+    line-height: 0.95;
+  }
+
+  /* contact */
+  & .page:has(.legal) > h1 {
+    max-width: 62%;
+  }
+  & .list {
+    display: block;
+    margin: clamp(3rem, 6vw, 6rem) 0 0;
+  }
+  & .list li {
+    display: block;
+    margin: 0 0 1.9rem;
+    padding: 0;
+    border: 0;
+  }
+  & .k {
+    display: block;
+    font-size: 1.08rem;
+    font-weight: 560;
+    color: var(--tar);
+  }
+  & .list a {
+    font-size: 1.5rem;
+    text-align: left;
+  }
+  & .list li:first-child a {
+    font-size: clamp(2rem, 7.4vw, 8.4rem);
+    font-weight: 880;
+    font-stretch: 125%;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    text-decoration: none;
+  }
+  & .list li:first-child a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.07em;
+    text-underline-offset: 0.12em;
+  }
+  & .legal {
+    columns: 3 17rem;
+    column-gap: 3rem;
+    font-size: 1.1rem;
+    line-height: 1.5;
+  }
+  & .legal p {
+    break-inside: avoid;
+  }
+
+  & .site-foot {
+    margin-top: clamp(6rem, 12vw, 12rem);
+    background: var(--tar);
+    color: var(--ground);
+  }
+  & .foot-inner {
+    max-width: none;
+    padding: 2rem var(--z-pad);
+    font-size: 1.04rem;
+    color: var(--ground);
+  }
+  & .foot-links a {
+    color: var(--ground);
+  }
+  & .foot-links a:hover {
+    color: #ffffff;
+    text-decoration: underline;
+  }
+
+  @media (max-width: 1000px) {
+    & .nav-inner {
+      min-height: 0;
+      gap: 0;
+      padding: 0.8rem var(--z-pad) 0.4rem;
+    }
+    & body:has(.hero) .nav-inner {
+      justify-content: flex-start;
+    }
+    & .brand {
+      width: 100%;
+    }
+    & .links {
+      gap: 0 1rem;
+    }
+    & .hero {
+      display: block;
+    }
+    & .hero-fx {
+      height: auto;
+      aspect-ratio: 1.02;
+      max-height: 58svh;
+    }
+    & .hero h1 {
+      font-size: min(12.4vw, 6.4rem);
+    }
+    & .hero-figure {
+      width: min(78%, 26rem);
+      margin: 3.4rem auto 0;
+    }
+    & .intro > p:nth-of-type(3) {
+      margin: 3.4rem 0 1.6rem;
+    }
+    & .stage-inner {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto minmax(0, 1fr);
+      align-items: start;
+      padding-top: 1.6rem;
+      padding-bottom: 5rem;
+    }
+    & .stage-h {
+      font-size: min(9.6vw, 4.2rem);
+    }
+    & .stage-copy {
+      row-gap: 0.7rem;
+    }
+    & .stage-svg {
+      height: 100%;
+    }
+    & .field-caption figcaption {
+      margin: 0;
+    }
+    & .page:has(.pubs) .prose {
+      padding-left: 0;
+    }
+    & .wip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    & .page:has(.prose h2) {
+      display: block;
+    }
+    & .page:has(.prose h2) > h1 {
+      position: static;
+      width: min(100%, 34rem);
+      margin: 0 auto 2rem;
+      font-size: min(7.6vw, 3rem);
+    }
+    & .page:has(.legal) > h1 {
+      max-width: none;
+      margin-bottom: 1rem;
+      padding-bottom: min(52vw, 17rem);
+    }
+  }
+  @media (max-width: 700px) {
+    & .wip {
+      grid-template-columns: 1fr;
+    }
+    & .wip h3 {
+      margin-top: 7rem;
+    }
+    & .pubs li,
+    & .rows a {
+      display: block;
+      min-height: 0;
+    }
+    & .year {
+      height: 8.4rem;
+    }
+    /* the people in it say what kind of occasion it is; the word stays for screen readers */
+    & .chip {
+      display: block;
+      height: 9.6rem;
+      font-size: 0;
+    }
+    & .right {
+      margin-top: 0.4rem;
+    }
+    & .list li:not(:first-child) a {
+      font-size: 1.08rem;
+    }
+  }
+  /* no script or no WebGL: no room is kept for people who cannot come */
+  & body:has(.z-square[data-flat]) :is(.hero-fx) {
+    display: none;
+  }
+  & body:has(.z-square[data-flat]) .hero-figure {
+    background: #2f55f0 url("/images/alma-y.webp") 50% 22% / 100% auto no-repeat;
+    border: 0.9rem solid #fffaf5;
+  }
+  @media (scripting: none) {
+    & .hero-fx {
+      display: none;
+    }
+    & .hero-figure {
+      background: #2f55f0 url("/images/alma-y.webp") 50% 22% / 100% auto no-repeat;
+      border: 0.9rem solid #fffaf5;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & .stage {
+      height: auto;
+    }
+    & .stage-inner {
+      position: relative;
+      height: 100svh;
+    }
+  }
+}
+
+/* ---- page change: the text goes, the square and its people stay ------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-version="z"] {
+    & .z-square canvas { view-transition-name: z-crowd; }
+    & main { view-transition-name: z-main; }
+    & .site-nav { view-transition-name: z-nav; }
+    & .site-foot { view-transition-name: z-foot; }
+    & .hero-figure { view-transition-name: none; }
+  }
+  [data-version="z"]:not([data-vswitch]) {
+    &::view-transition-group(*) {
+      animation: none;
+    }
+    &::view-transition-old(root),
+    &::view-transition-old(z-crowd),
+    &::view-transition-old(z-nav),
+    &::view-transition-old(z-foot) {
+      display: none;
+    }
+    &::view-transition-new(root),
+    &::view-transition-new(z-crowd),
+    &::view-transition-new(z-nav),
+    &::view-transition-new(z-foot) {
+      animation: none;
+      opacity: 1;
+      mix-blend-mode: normal;
+    }
+    &::view-transition-old(z-main) {
+      animation: vt-out 200ms ease both;
+    }
+    &::view-transition-new(z-main) {
+      animation: vt-in 420ms 520ms ease both;
+    }
+  }
+}
